@@ -89,7 +89,7 @@ AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
 // ---------------------------------------------------------------- to the engine
 static double gainOf (float db) { return db <= -60.0f ? 0.0 : std::pow (10.0, db / 20.0); }
 
-/** What the engine knows of a pad, but its circle and whether it is heard (tellMutes). */
+/** What the engine knows of a pad, but its circle and what tellEngine says. */
 static PadChange orders (const PadItem& p)
 {
     PadChange f;
@@ -176,8 +176,9 @@ EngineParams Model::engineParams() const noexcept
 
 void Model::togglePlay()
 {
-    playing = ! playing.load();
-    if (playing)
+    seenPlaying = ! playing.load();
+    playing = seenPlaying;
+    if (seenPlaying)
         for (auto& p : pads)
             if (p.hasSound() && ! p.isStruck()) ++p.given;
     notifySettings();
@@ -215,7 +216,8 @@ bool Model::readEngine()
     const bool worked = blocks != seenBlocks;
     if (worked) { seenBlocks = blocks; seenAt = now; }
     engineRuns = now - seenAt < 500;
-    bool changed = false;
+    if (const bool on = isPlaying(); on != seenPlaying) { seenPlaying = on; notifySettings(); }      // stopped by MIDI
+    bool changed = false, mutes = false;
     const auto take = [&changed] (auto& to, auto value)
     {
         if (juce::exactlyEqual (to, (std::remove_reference_t<decltype (to)>) value)) return;
@@ -233,9 +235,11 @@ bool Model::readEngine()
             take (p.level, s.level.load()); take (p.phase, s.phase.load());
             take (p.starts, s.starts.load());
             p.line = s.line.load();
+            if (const bool m = s.muted.load(); m != p.muted) { p.muted = p.toldMuted = m; mutes = true; }     // by a MIDI note
         }
     else if (! engineRuns) measureDistances();
-    return changed;
+    if (mutes) notifyPads();
+    return changed || mutes;
 }
 
 /** With no audio running nobody moves the circles, but they can be: their sizes are worked out here. */
@@ -290,7 +294,9 @@ int Model::addPad (PadItem p)
     auto f = orders (p);
     f.active = true;
     f.held = 0;
-    f.muted = p.off = p.muted;
+    f.muted = p.toldMuted = p.muted;
+    f.leftOut = p.leftOut = false;
+    f.number = p.number = (int) pads.size() + 1;
     f.x = p.x; f.y = p.y; f.sx = p.sx; f.sy = p.sy;
     pads.push_back (p);
     control.setPad (p.slot, f);
@@ -485,17 +491,21 @@ void Model::setSolo (bool on)
     notifyPads();
 }
 
-/** Solo: the engine knows nothing of it, the others are muted there. Their circles go on and count for the size of the ones that are heard. */
-void Model::tellMutes()
+/** Solo: to the engine, the others are left out. Their circles go on and count for the size of the ones that are heard. */
+void Model::tellEngine()
 {
     const bool some = solo && primary() != nullptr;
+    int number = 0;
     for (auto& p : pads)
-        if (const bool off = p.muted || (some && ! p.selected); off != p.off)
-        {
-            PadChange f;
-            f.muted = p.off = off;
-            control.setPad (p.slot, f);
-        }
+    {
+        PadChange f;
+        if (++number != p.number) f.number = p.number = number;
+        if (const bool out = some && ! p.selected; out != p.leftOut) f.leftOut = p.leftOut = out;
+        if (p.muted != p.toldMuted) f.muted = p.toldMuted = p.muted;
+        if (! f.number && ! f.leftOut && ! f.muted) continue;
+        control.setPad (p.slot, f);
+        if (f.muted) control.mark();                           // until the engine has it, what it says of Mute is old
+    }
 }
 
 void Model::setSource (Source src)

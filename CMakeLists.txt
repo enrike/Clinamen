@@ -47,7 +47,7 @@ juce_add_plugin(Clinamen
     PLUGIN_CODE                  ${CLINAMEN_PLUGIN_CODE}
     FORMATS                      ${CLINAMEN_FORMATS}
     IS_SYNTH                     TRUE
-    NEEDS_MIDI_INPUT             TRUE     # unused for now (what MIDI does is not decided); keeps it an instrument in every host
+    NEEDS_MIDI_INPUT             TRUE     # notes: the Mute of each pad (docs/DECISIONS.md)
     NEEDS_MIDI_OUTPUT            FALSE
     IS_MIDI_EFFECT               FALSE
     EDITOR_WANTS_KEYBOARD_FOCUS  TRUE
@@ -142,7 +142,7 @@ if(CLINAMEN_BUILD_TESTS)
     if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang" AND NOT MSVC AND CMAKE_BUILD_TYPE STREQUAL "Release")
         target_compile_options(clinamen_plugin_tests PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-Werror=frame-larger-than=200000>)     # Windows gives 1 MB of stack (guide)
     endif()
-    target_sources(clinamen_plugin_tests PRIVATE plugin/tests/plugin_tests.cpp plugin/tests/field_tests.cpp plugin/tests/panel_tests.cpp plugin/tests/session_tests.cpp plugin/tests/media_tests.cpp ${CLINAMEN_SOURCES})
+    target_sources(clinamen_plugin_tests PRIVATE plugin/tests/plugin_tests.cpp plugin/tests/field_tests.cpp plugin/tests/panel_tests.cpp plugin/tests/session_tests.cpp plugin/tests/media_tests.cpp plugin/tests/midi_tests.cpp ${CLINAMEN_SOURCES})
     target_include_directories(clinamen_plugin_tests PRIVATE plugin/Source)
     target_compile_definitions(clinamen_plugin_tests PRIVATE ${CLINAMEN_DEFINITIONS}
         JUCE_STANDALONE_APPLICATION=1 JucePlugin_Name="${CLINAMEN_NAME}" JucePlugin_VersionString="${PROJECT_VERSION}"

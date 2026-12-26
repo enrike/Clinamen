@@ -95,7 +95,10 @@ struct PadItem
     bool reverse = false, loopXfade = false, muted = false, locked = false;
     float volDb = DEFAULT_PAD_DB;
     bool selected = false;
-    bool off = false;                                         // not heard: muted, or left out by Solo. What the engine was told
+    // what the engine was told (tellEngine)
+    int number = 0;                                           // 1, 2, 3...: its place in Model::pads
+    bool toldMuted = false, leftOut = false;                  // leftOut: by Solo
+    bool off() const { return muted || leftOut; }             // not heard
     uint32_t given = 0;                                       // +1 when it gets a sound: it flashes
 
     // from the engine
@@ -151,6 +154,8 @@ public:
 
     bool isPlaying() const { return playing.load(); }
     void togglePlay();
+    /** From any thread (MIDI): as the button. The interface hears of it by readEngine(). */
+    void stop() noexcept { playing = false; }
     float param (const char* id) const { return apvts.getRawParameterValue (id)->load(); }
     void setParam (const char* id, float value);              // as an edit of the user, with its gesture
     // a slider: the host records it as one gesture
@@ -353,9 +358,10 @@ private:
     void sendCircle (int id, double x, double y);
     void straighten (int id);
     std::vector<int> movable();                               // of the card, without the locked ones; says so when there are none
-    void tellMutes();
+    /** What a pad is among the others: its number and whether Solo leaves it out; and its Mute, which a MIDI note changes too. */
+    void tellEngine();
     void takeParams();
-    void notifyPads()     { tellMutes(); listeners.call ([] (Listener& l) { l.padsChanged(); }); }
+    void notifyPads()     { tellEngine(); listeners.call ([] (Listener& l) { l.padsChanged(); }); }
     void notifySettings() { takeParams(); listeners.call ([] (Listener& l) { l.settingsChanged(); }); }
 
     juce::AudioProcessorValueTreeState& apvts;
@@ -384,8 +390,8 @@ private:
     int addBuiltIn (const juce::String& name);                // 0: there is none with that name
     void dropSample (int id);
     void readPads (const juce::var& session, const juce::File& sessionFile);
-    struct Circle { double x, y, sx, sy; };
-    Circle circleNow (const PadItem&) const;                  // also with nobody reading the engine
+    struct Now { double x, y, sx, sy; bool muted; };
+    Now now (const PadItem&) const;                           // what the engine changes by itself, also with nobody reading it
     struct Outcome { int loading = 0; juce::StringArray missing; bool noPads = false; juce::String image; } outcome;    // of the last session applied; image: the one that was not found
     mutable juce::String listXml;
     mutable std::vector<std::pair<juce::String, juce::var>> listSeen;           // what listXml has; it keeps the objects, so that no other one can be in their place
@@ -398,6 +404,7 @@ private:
     juce::ListenerList<Listener> listeners;
     int nextPadId = 1;
     uint32_t seenBlocks = 0;
+    bool seenPlaying = true;
     double seenAt = -1e9;                                     // ms: when the engine last worked
     bool engineRuns = false;
     int loading = 0;

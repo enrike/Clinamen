@@ -104,14 +104,15 @@ struct Runner : private Timer
     String name;
     std::function<void()> onDone;
 
-    /** RMS of `blocks` blocks, with a constant sound in every channel of the buffer when they go in. */
-    float run (int blocks, int bs, bool* finite = nullptr)
+    /** RMS of `blocks` blocks, with a constant sound in every channel of the buffer when they go in. first: the MIDI of the first one. */
+    float run (int blocks, int bs, bool* finite = nullptr, const MidiBuffer* first = nullptr)
     {
         AudioBuffer<float> buf (std::max (2, std::max (inst->getTotalNumInputChannels(), inst->getTotalNumOutputChannels())), bs);
         double sum = 0; int n = 0;
         for (int b = 0; b < blocks; ++b)
         {
             MidiBuffer midi;
+            if (b == 0 && first != nullptr) midi = *first;
             for (int ch = 0; ch < buf.getNumChannels(); ++ch) FloatVectorOperations::fill (buf.getWritePointer (ch), 0.25f, bs);
             inst->processBlock (buf, midi);
             for (int ch = 0; ch < 2; ++ch)
@@ -201,7 +202,23 @@ struct Runner : private Timer
                     }
                 check (late, "the host knows the 3 ms of the limiter at each rate (" + String (inst->getLatencySamples()) + " samples at 48 kHz)");
                 check (finite && quietest > 0.01f, "it sounds, without NaN, at 44.1/96/48 kHz and blocks 1/64/1023/512 (rms " + String (quietest, 3) + ")");
-                for (auto* p : inst->getParameters()) { p->setValueNotifyingHost (1.0f); p->setValueNotifyingHost (p->getDefaultValue()); }
+                MidiBuffer keys;
+                for (int k = 0; k < 8; ++k) keys.addEvent (MidiMessage::noteOn (1, 36 + k, (uint8) 100), 10 * k);
+                run (200, 512, nullptr, &keys);              // the plate dies away
+                const float muted = run (10, 512);
+                run (100, 512, nullptr, &keys);
+                const float back = run (10, 512);
+                check (muted < 1e-4f && back > 0.01f, "MIDI notes 36 to 43 mute the eight pads and bring them back (rms " + String (muted, 5) + ", " + String (back, 3) + ")");
+                // in a VST3, JUCE gives every controller of every channel as one more parameter: the ones of CC 120 and 123 would stop it
+                int own = 0, stops = 0;
+                for (auto* p : inst->getParameters())
+                {
+                    if (p->getName (100).startsWith ("MIDI CC")) { ++stops; continue; }
+                    ++own;
+                    p->setValueNotifyingHost (1.0f);
+                    p->setValueNotifyingHost (p->getDefaultValue());
+                }
+                std::cout << "         " << own << " parameters, and " << stops << " of MIDI" << std::endl;
                 run (2, 512);   // JUCE's LV2 host sends those changes with the next block: after the state, they would undo it
                 check (inject (-60.0), "host-wrapped state located (" + inst->getPluginDescription().pluginFormatName + ")");
                 waited = 0;
@@ -247,6 +264,12 @@ struct Runner : private Timer
                 const var pads = savedSession["pads"];
                 check (pads.size() == 3 && pads[0]["source"].toString() == "klang" && pads[1]["sample"].toString() == "gone.wav" && std::abs ((double) pads[2]["volDb"] + 9) < 1e-6, "a session in the state: its pads, also the one whose sample is missing");
                 check (std::abs ((double) pads[0]["y"] - 0.6) > 0.005 && std::abs ((double) pads[2]["y"] - 0.5) < 1e-4, "and where the circles are now");
+                MidiBuffer stop;
+                stop.addEvent (MidiMessage::controllerEvent (1, 123, 0), 0);
+                const float playing = run (10, 512);
+                run (20, 512, nullptr, &stop);
+                const float stopped = run (10, 512);
+                check (playing > 0.001f && stopped <= 0.0f, "MIDI CC 123 stops it (rms " + String (playing, 3) + ", " + String (stopped, 3) + ")");
                 String err;                                    // the project is closed and opened again
                 inst.reset();
                 inst = formats.createPluginInstance (description, 48000, 512, err);

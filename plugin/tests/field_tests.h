@@ -18,5 +18,8 @@ bool sessionTestsDone (const Check&);
 void mediaTests (const juce::File& shots);
 bool mediaTestsDone (const Check&);
 
+/** The notes and the CC that come from a keyboard or from the host (midi_tests.cpp). */
+void midiTests (const Check&);
+
 /** The settings, the cards of the panel (panel_tests.cpp). */
 void panelTests (const Check&, const juce::File& shots);

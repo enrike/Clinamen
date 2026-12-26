@@ -96,11 +96,11 @@ void Model::setImage (const var& v, const File& sessionFile)
 }
 
 // ---------------------------------------------------------------- to a file
-Model::Circle Model::circleNow (const PadItem& p) const
+Model::Now Model::now (const PadItem& p) const
 {
     const auto& s = status.pads[(size_t) p.slot];
-    if (! control.isMarkReached() || ! s.active) return { p.x, p.y, p.sx, p.sy };
-    return { s.x, s.y, s.sx, s.sy };
+    if (! control.isMarkReached() || ! s.active) return { p.x, p.y, p.sx, p.sy, p.muted };
+    return { s.x, s.y, s.sx, s.sy, s.muted };
 }
 
 var Model::toSessionJson() const
@@ -157,7 +157,7 @@ var Model::toSessionJson() const
         o->setProperty ("sync", p.synth.sync ? 1 : 0);
         const auto* s = getSample (p.sampleId);
         o->setProperty ("sample", s != nullptr ? var (s->name) : p.pending ? var (p.pending->name) : var());
-        const auto c = circleNow (p);
+        const auto c = now (p);
         o->setProperty ("hx", rounded (p.hx, 5));
         o->setProperty ("hy", rounded (p.hy, 5));
         o->setProperty ("ha", rounded (p.ha, 4));
@@ -169,7 +169,7 @@ var Model::toSessionJson() const
         o->setProperty ("volDb", rounded (p.volDb, 4));
         o->setProperty ("reverse", p.reverse);
         o->setProperty ("loopXfade", p.loopXfade);
-        o->setProperty ("muted", p.muted);
+        o->setProperty ("muted", c.muted);
         o->setProperty ("locked", p.locked);
         o->setProperty ("trim", Array<var> { rounded (p.t0, 6), rounded (p.t1, 6) });
         list.add (var (o.release()));

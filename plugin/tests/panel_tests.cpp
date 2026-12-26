@@ -117,19 +117,19 @@ void cards (Rig& r)
 
     // solo
     m.setSolo (true);
-    r.check (r.last == "Solo: select a pad to hear it alone" && ! r.at (a).off, "Solo with nothing selected changes nothing yet");
+    r.check (r.last == "Solo: select a pad to hear it alone" && ! r.at (a).off(), "Solo with nothing selected changes nothing yet");
     m.selectOnly (a);
-    r.check (! r.at (a).off && r.at (b).off && r.sent (b).muted && ! r.sent (a).muted && ! r.at (b).muted, "Solo: the others are not heard, and their own Mute stays");
+    r.check (! r.at (a).off() && r.at (b).off() && r.sent (b).silenced() && ! r.sent (a).silenced() && ! r.at (b).muted, "Solo: the others are not heard, and their own Mute stays");
     m.selectOnly (b);
-    r.check (! r.sent (b).muted && r.sent (a).muted, "it follows the selection");
+    r.check (! r.sent (b).silenced() && r.sent (a).silenced(), "it follows the selection");
     m.editPads ({ b }, [] (PadItem& p) { p.muted = true; });
-    r.check (r.sent (b).muted, "a muted pad is not heard in Solo either");
+    r.check (r.sent (b).silenced(), "a muted pad is not heard in Solo either");
     m.editPads ({ b }, [] (PadItem& p) { p.muted = false; });
     const int late = r.pad();
-    r.check (r.sent (late).muted, "nor is a pad that comes later");
+    r.check (r.sent (late).silenced(), "nor is a pad that comes later");
     m.removePads ({ late });
     m.setSolo (false);
-    r.check (! r.sent (a).muted && ! r.sent (c).muted, "Solo off: all of them again");
+    r.check (! r.sent (a).silenced() && ! r.sent (c).silenced(), "Solo off: all of them again");
 
     // sources
     m.setSource (Source::Klang);

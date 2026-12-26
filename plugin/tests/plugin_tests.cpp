@@ -133,7 +133,7 @@ struct Runner : private Timer
     {
         switch (step)
         {
-            case 0: sound(); state(); fieldTests (check, shots); panelTests (check, shots); sessionTests (check, shots); mediaTests (shots); ++step; return;
+            case 0: sound(); state(); midiTests (check); fieldTests (check, shots); panelTests (check, shots); sessionTests (check, shots); mediaTests (shots); ++step; return;
             case 1:
             {
                 if (! fieldsLoaded) { fieldsLoaded = fieldTestsDone (check); return; }
@@ -175,7 +175,23 @@ struct Runner : private Timer
             }
             case 3:
             {
-                if (++waited < 30) { render (*proc, 2); return; }
+                // a note and CC 123 with the editor open: its own timers have to show them
+                const auto send = [this] (std::initializer_list<MidiMessage> messages)
+                {
+                    AudioBuffer<float> buf (2, 512);
+                    MidiBuffer midi;
+                    for (auto& m : messages) midi.addEvent (m, 0);
+                    proc->processBlock (buf, midi);
+                };
+                if (++waited == 30) send ({ MidiMessage::noteOn (1, 36, (uint8) 100), MidiMessage::controllerEvent (1, 123, 0) });
+                if (waited == 60)
+                {
+                    check (proc->model.pads[0].muted && ! proc->model.isPlaying() && findButton (*editor, "Play") != nullptr, "MIDI with the editor open: the note mutes its pad, and with CC 123 the button says Play");
+                    send ({ MidiMessage::noteOn (1, 36, (uint8) 100) });
+                    proc->model.togglePlay();
+                }
+                if (waited < 90) { render (*proc, 2); return; }
+                check (! proc->model.pads[0].muted && findButton (*editor, "Stop") != nullptr, "and back");
                 waited = 0;
                 if (shots != File())
                 {

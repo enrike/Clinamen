@@ -64,7 +64,6 @@ void ClinamenProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer& mi
     const int n = buffer.getNumSamples();
     model.recorder.captureInput (buffer, getTotalNumInputChannels(), n);       // the input is never sent to the output
     for (int ch = 0; ch < buffer.getNumChannels(); ++ch) buffer.clear (ch, 0, n);
-    midi.clear();
 
     auto p = model.engineParams();
     p.vol = juce::Decibels::decibelsToGain ((double) pMaster->load (std::memory_order_relaxed), (double) clinamen::MASTER_MIN_DB);
@@ -74,16 +73,32 @@ void ClinamenProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer& mi
     const int numOut = jlimit (1, 2, std::min (buffer.getNumChannels(), getTotalNumOutputChannels()));
     float* L = buffer.getWritePointer (0);
     float* R = numOut > 1 ? buffer.getWritePointer (1) : nullptr;
-    if (R != nullptr)
-        engine.process (L, R, n, p);
-    else
-        for (int done = 0; done < n;)   // in pieces: any block size, also a bigger one than announced
+    int done = 0;
+    const auto renderUntil = [&] (int end)
+    {
+        if (R != nullptr) { engine.process (L + done, R + done, end - done, p); done = end; }
+        while (done < end)              // mono: in pieces, any block size, also a bigger one than announced
         {
-            const int m = std::min (n - done, clinamen::Engine::QUANTUM);
+            const int m = std::min (end - done, clinamen::Engine::QUANTUM);
             engine.process (monoL.data(), monoR.data(), m, p);
             for (int i = 0; i < m; ++i) L[done + i] = 0.5f * (monoL[(size_t) i] + monoR[(size_t) i]);
             done += m;
         }
+    };
+    // MIDI, on any channel (guide §3; docs/DECISIONS.md): note 36 is pad 1, and upward, and each note turns the Mute of its pad on or off; CC 120 and
+    // 123 are Stop. Here and not in the message thread: in time, also with the editor closed or when the host renders faster than real time.
+    for (const auto message : midi)
+    {
+        const auto* d = message.data;
+        const int kind = message.numBytes == 3 ? d[0] & 0xf0 : 0;
+        const bool note = kind == 0x90 && d[2] > 0, stop = kind == 0xb0 && (d[1] == 120 || d[1] == 123);
+        if (! note && ! stop) continue;
+        if (const int at = jlimit (0, n, message.samplePosition); at > done) renderUntil (at);
+        if (note) engine.toggleMute (d[1] - MIDI_BASE_NOTE + 1);
+        else { model.stop(); p.playing = false; }
+    }
+    midi.clear();
+    renderUntil (n);
 
     model.recorder.process (L, R, n);
     const float* heard[] = { L, R != nullptr ? R : L };

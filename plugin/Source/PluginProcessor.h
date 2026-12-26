@@ -28,7 +28,7 @@ public:
     bool hasEditor() const override { return true; }
 
     const juce::String getName() const override { return "Clinamen"; }
-    bool acceptsMidi() const override { return true; }     // not used yet: kept so hosts see an instrument
+    bool acceptsMidi() const override { return true; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
     double getTailLengthSeconds() const override { return 1.0; }
@@ -63,6 +63,8 @@ public:
 
     /** The size of the window, for the next time that it opens; empty until it has been open once. The shape of the field is heard (docs/DECISIONS.md). */
     juce::Point<int> editorSize;
+
+    static constexpr int MIDI_BASE_NOTE = 36;         // the first pad's (guide §3)
 
 private:
     static BusesProperties makeBuses();
