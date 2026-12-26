@@ -46,7 +46,7 @@ struct Runner : private Timer
     std::unique_ptr<ClinamenProcessor> proc;
     std::unique_ptr<ClinamenEditor> editor;
     int step = 0, waited = 0, repaints = 0;
-    bool fieldsLoaded = false, sessionsLoaded = false;
+    bool fieldsLoaded = false, sessionsLoaded = false, robust = false;
     std::thread host;
     std::atomic<bool> hostDone { false };
     std::atomic<int> hostBad { 0 };
@@ -133,11 +133,12 @@ struct Runner : private Timer
     {
         switch (step)
         {
-            case 0: sound(); state(); midiTests (check); fieldTests (check, shots); panelTests (check, shots); sessionTests (check, shots); mediaTests (shots); ++step; return;
+            case 0: sound(); state(); midiTests (check); fieldTests (check, shots); panelTests (check, shots); sessionTests (check, shots); mediaTests (shots); robustnessTests (check); ++step; return;
             case 1:
             {
                 if (! fieldsLoaded) { fieldsLoaded = fieldTestsDone (check); return; }
                 if (! sessionsLoaded) { sessionsLoaded = sessionTestsDone (check); return; }
+                if (! robust) { robust = robustnessTestsDone (check); return; }
                 if (! mediaTestsDone (check))
                 {
                     if (++waited > 3000) { check (false, "the media tests go on"); std::_Exit (1); }

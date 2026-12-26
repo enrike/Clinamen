@@ -23,3 +23,7 @@ void midiTests (const Check&);
 
 /** The settings, the cards of the panel (panel_tests.cpp). */
 void panelTests (const Check&, const juce::File& shots);
+
+/** Damaged files, other sample rates, states of other versions (robustness_tests.cpp). To be asked until it says yes. */
+void robustnessTests (const Check&);
+bool robustnessTestsDone (const Check&);

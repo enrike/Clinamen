@@ -343,7 +343,7 @@ private:
         uint32_t pads = 0;                                    // padsSerial: other pads have come since when it is not the same
         uint32_t session = 0;                                 // not 0: the samples of a session, sessionLoads
         bool recorded = false;                                // it comes from SAMPLING
-        juce::String ended;                                   // why it stopped by itself
+        juce::String ended {};                                 // why it stopped by itself
     };
     void loadFiles (const juce::Array<juce::File>&, LoadFor);
     void onFilesLoaded (std::vector<Loaded>, const Problems&, const LoadFor&);

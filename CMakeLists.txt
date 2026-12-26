@@ -142,7 +142,7 @@ if(CLINAMEN_BUILD_TESTS)
     if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang" AND NOT MSVC AND CMAKE_BUILD_TYPE STREQUAL "Release")
         target_compile_options(clinamen_plugin_tests PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-Werror=frame-larger-than=200000>)     # Windows gives 1 MB of stack (guide)
     endif()
-    target_sources(clinamen_plugin_tests PRIVATE plugin/tests/plugin_tests.cpp plugin/tests/field_tests.cpp plugin/tests/panel_tests.cpp plugin/tests/session_tests.cpp plugin/tests/media_tests.cpp plugin/tests/midi_tests.cpp ${CLINAMEN_SOURCES})
+    target_sources(clinamen_plugin_tests PRIVATE plugin/tests/plugin_tests.cpp plugin/tests/field_tests.cpp plugin/tests/panel_tests.cpp plugin/tests/session_tests.cpp plugin/tests/media_tests.cpp plugin/tests/midi_tests.cpp plugin/tests/robustness_tests.cpp ${CLINAMEN_SOURCES})
     target_include_directories(clinamen_plugin_tests PRIVATE plugin/Source)
     target_compile_definitions(clinamen_plugin_tests PRIVATE ${CLINAMEN_DEFINITIONS}
         JUCE_STANDALONE_APPLICATION=1 JucePlugin_Name="${CLINAMEN_NAME}" JucePlugin_VersionString="${PROJECT_VERSION}"
