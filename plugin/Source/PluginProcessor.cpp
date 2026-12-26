@@ -230,7 +230,12 @@ void ClinamenProcessor::setStateInformation (const void* data, int sizeInBytes)
     if (mm == nullptr || mm->isLocked())
     {
         uint32 mine;
-        { const ScopedLock sl (stateCacheLock); mine = ++stateCounter; }
+        {
+            const ScopedLock sl (stateCacheLock);
+            mine = ++stateCounter;
+            pendingState.replaceAll (data, (size_t) sizeInBytes);      // for a host's thread that asks before it is all applied
+            hasPendingState = true;
+        }
         readState (data, sizeInBytes);
         refreshStateCache();
         forgetPendingState (mine);

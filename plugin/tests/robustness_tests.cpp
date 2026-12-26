@@ -3,6 +3,8 @@
 #include "field_tests.h"
 #include "../Source/PluginEditor.h"
 
+#include <thread>
+
 using namespace clinamen;
 using namespace juce;
 
@@ -36,9 +38,28 @@ struct Desk : Model::Listener
     bool error = false;
 };
 
+/** A host that asks for the state, from its own thread, just while another one is being applied: it has to get the new one, never half of each. */
+struct Asker : AudioProcessorValueTreeState::Listener
+{
+    explicit Asker (Desk& d) : desk (d) { desk.proc.apvts.addParameterListener ("speed", this); }
+    ~Asker() override { desk.proc.apvts.removeParameterListener ("speed", this); }
+    void parameterChanged (const String&, float) override
+    {
+        if (++times > 1) return;
+        std::thread host ([this] { desk.proc.getStateInformation (got); });
+        host.join();
+    }
+    Desk& desk;
+    MemoryBlock got;
+    int times = 0;
+};
+
 struct Robustness
 {
     File folder;
+    std::unique_ptr<Desk> given;
+    std::unique_ptr<Asker> asker;
+    MemoryBlock state;
     std::unique_ptr<Desk> desk, recording;
     int step = 0, waited = 0;
     File taken;
@@ -144,6 +165,20 @@ void robustnessTests (const Check& check)
     all->folder = File::createTempFile ("clinamen-robustness");
     all->folder.createDirectory();
     all->desk = std::make_unique<Desk>();
+
+    Desk source;
+    source.model.setParam ("speed", 2.5f);
+    source.proc.getStateInformation (all->state);
+    const auto give = [] (Desk& d) { d.proc.setStateInformation (all->state.getData(), (int) all->state.getSize()); };
+    {
+        Desk d;
+        Asker asker (d);
+        give (d);
+        check (asker.times > 0 && asker.got == all->state, "a host that asks for the state while one is being applied gets the new one");
+    }
+    all->given = std::make_unique<Desk>();
+    all->asker = std::make_unique<Asker> (*all->given);
+    std::thread ([&give] { give (*all->given); }).join();       // the message loop applies it later
 }
 
 bool robustnessTestsDone (const Check& check)
@@ -157,6 +192,11 @@ bool robustnessTestsDone (const Check& check)
     switch (t.step++)
     {
         case 0:
+            if (t.asker->times == 0 && ++t.waited < 60) { --t.step; return false; }
+            check (t.asker->times > 0 && t.asker->got == t.state, "also when it came from the host's thread");
+            t.waited = 0;
+            t.asker.reset();
+            t.given.reset();
             write (file ("one/kick.wav"), 0.125f);
             write (file ("two/kick.wav"), 0.25f);
             m.importAudioFiles ({ file ("one/kick.wav"), file ("two/kick.wav") }, std::vector<int> { m.pads[2].id });
