@@ -718,3 +718,4 @@ How it is made:
 - In a bypass the messages are thrown away, as in the other apps.
 - No learn, no other controllers: the host already moves the thirteen parameters.
 - Tests: `midi_tests.cpp`, `engine_tests.cpp`, and `host_tests.cpp` with the VST3 and the LV2.
+- Proposed to the guide session (26 Dec 2026): what a note does in an app where nothing is triggered, and the controllers that are parameters in a VST3.
