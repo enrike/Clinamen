@@ -38,6 +38,11 @@ void ClinamenProcessor::timerCallback()
 {
     model.control.update();
     model.checkSampling();
+    if (recording.isStale())
+    {
+        const auto file = stopRecording();
+        model.notifyToast ("The sample rate changed: " + (file != File() ? "recording saved to " + file.getFullPathName() : String ("nothing was recorded")), true);
+    }
     if (getActiveEditor() == nullptr) model.readEngine();     // with the editor open, its field does it
     if (++ticks % 10 == 0) refreshStateCache();       // once a second
 }
@@ -46,6 +51,7 @@ void ClinamenProcessor::prepareToPlay (double sampleRate, int maxBlock)
 {
     model.recorder.prepare (sampleRate, maxBlock);
     if (sampleRate > 0) preparedRate = sampleRate;
+    recording.prepare (preparedRate);
     engine.prepare (sampleRate);
     setLatencySamples (clinamen::Engine::latency (sampleRate));
 }

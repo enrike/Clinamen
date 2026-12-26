@@ -960,7 +960,7 @@ void Model::onFilesLoaded (std::vector<Loaded> files, const Problems& problems, 
     if (! added.empty())                                       // the menu of the panel needs them before they are given
         listeners.call ([] (Listener& l) { l.libraryChanged(); });
     const String dot = String::fromUTF8 (" \xc2\xb7 ");
-    if (what.recorded) { if (! added.empty()) giveRecording (added.front(), ids, what.limit); }
+    if (what.recorded) { if (! added.empty()) giveRecording (added.front(), ids, what.ended); }
     else if (added.size() == 1 && ! onto)
     {
         const auto& s = *getSample (added.front());
@@ -1014,7 +1014,7 @@ void Model::setRecSource (RecSource s)
 
 void Model::toggleSampling()
 {
-    if (recorder.isActive()) { stopSampling (false); return; }
+    if (recorder.isActive()) { stopSampling(); return; }
     if (recSource() != RecSource::Output && recorder.numInputs() == 0)
     {
         const String none ("No audio input: choose one in Options > Audio/MIDI Settings (in a plugin, give Clinamen an input in the host)");
@@ -1026,9 +1026,14 @@ void Model::toggleSampling()
     notifySettings();
 }
 
-void Model::checkSampling() { if (recorder.isActive() && recorder.hasReachedLimit()) stopSampling (true); }
+void Model::checkSampling()
+{
+    if (! recorder.isActive()) return;
+    if (recorder.isStale())              stopSampling ("the sample rate changed");
+    else if (recorder.hasReachedLimit()) stopSampling ("1-minute limit");
+}
 
-void Model::stopSampling (bool limit)
+void Model::stopSampling (const String& why)
 {
     const bool waiting = recorder.getState() == SampleRecorder::State::Waiting;
     const auto file = recorder.stop();
@@ -1038,18 +1043,19 @@ void Model::stopSampling (bool limit)
         what.selected = recIntoSelected ? selectedIds() : std::vector<int>();
         what.pads = padsSerial;
         what.recorded = true;
-        what.limit = limit;
+        what.ended = why;
         loadFiles ({ file }, what);
     }
+    else if (why.isNotEmpty()) notifyToast ("Sampling stopped: " + why, true);
     else notifyToast (waiting ? "Sampling stopped: nothing reached the Start at level" : "Nothing recorded");
     notifySettings();
 }
 
 /** To the selected pads, or to the next one that is clicked. */
-void Model::giveRecording (int id, const std::vector<int>& selected, bool limit)
+void Model::giveRecording (int id, const std::vector<int>& selected, const String& ended)
 {
     const auto& s = *getSample (id);
-    const String dot = String::fromUTF8 (" \xc2\xb7 "), what = s.name + " (" + String (s.seconds, 1) + " s)", end = limit ? dot + "1-minute limit" : String();
+    const String dot = String::fromUTF8 (" \xc2\xb7 "), what = s.name + " (" + String (s.seconds, 1) + " s)", end = ended.isNotEmpty() ? dot + ended : String();
     lastSampleId = id;
     if (! selected.empty())
     {

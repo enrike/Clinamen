@@ -14,6 +14,7 @@ SampleRecorder::SampleRecorder()
 void SampleRecorder::prepare (double rate, int maxBlock)
 {
     sampleRate = rate > 0 ? rate : 44100.0;
+    file.prepare (sampleRate);
     const int size = std::max (maxBlock, 8192);
     in.setSize (2, size, false, true, false);
     mix.setSize (2, size, false, true, false);

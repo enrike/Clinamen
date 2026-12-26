@@ -342,16 +342,17 @@ private:
         std::vector<int> selected;
         uint32_t pads = 0;                                    // padsSerial: other pads have come since when it is not the same
         uint32_t session = 0;                                 // not 0: the samples of a session, sessionLoads
-        bool recorded = false, limit = false;                 // it comes from SAMPLING; and the minute ended
+        bool recorded = false;                                // it comes from SAMPLING
+        juce::String ended;                                   // why it stopped by itself
     };
     void loadFiles (const juce::Array<juce::File>&, LoadFor);
     void onFilesLoaded (std::vector<Loaded>, const Problems&, const LoadFor&);
     void onSessionLoaded (std::vector<Loaded>, const Problems&);
     void tellProblems (const Problems&);
     int addToLibrary (Loaded);
-    void stopSampling (bool limit);
+    void stopSampling (const juce::String& why = {});         // why: it was not the user
     juce::File nextRecording() const;
-    void giveRecording (int sampleId, const std::vector<int>& selected, bool limit);
+    void giveRecording (int sampleId, const std::vector<int>& selected, const juce::String& ended);
     /** The pads that waited for a sample get it, with the region that they had. */
     void linkPending();
     void startPads (bool withSamples);

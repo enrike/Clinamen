@@ -15,6 +15,9 @@ public:
     WavFile()  { thread.startThread(); }
     ~WavFile() { close(); thread.stopThread (2000); }
 
+    /** The rate of the sound that will come. A file is all at one rate: when another one comes while it is open, nothing more is written, and isStale() asks to close it. */
+    void prepare (double sampleRate) { deviceRate = sampleRate; }
+
     // ---- message thread ----
     /** bits: 24, or 32 for floating point. The folder is made when it is not there. */
     bool open (const juce::File& target, double sampleRate, int channels, int bits, juce::String& error)
@@ -31,6 +34,7 @@ public:
         auto threaded = std::make_unique<juce::AudioFormatWriter::ThreadedWriter> (made.release(), thread, 65536);
         file = target;
         written = 0;
+        fileRate = sampleRate;
         const juce::SpinLock::ScopedLockType sl (lock);
         writer = std::move (threaded);
         opened = true;
@@ -55,6 +59,7 @@ public:
     }
 
     bool isOpen() const           { return opened.load (std::memory_order_relaxed); }
+    bool isStale() const          { return isOpen() && isOtherRate(); }
     const juce::File& getFile() const { return file; }
     // ---- any thread ----
     juce::int64 frames() const    { return written.load (std::memory_order_relaxed); }
@@ -63,18 +68,25 @@ public:
     /** Never waits: what does not fit is lost, and not counted. */
     void write (const float* const* channels, int n)
     {
-        if (n <= 0) return;
+        if (n <= 0 || isOtherRate()) return;
         const juce::SpinLock::ScopedTryLockType sl (lock);
         if (sl.isLocked() && writer != nullptr && writer->write (channels, n)) written.fetch_add (n, std::memory_order_relaxed);
     }
 
 private:
+    bool isOtherRate() const
+    {
+        const double now = deviceRate.load (std::memory_order_relaxed);
+        return now > 0 && std::abs (now - fileRate.load (std::memory_order_relaxed)) > 0.5;
+    }
+
     juce::TimeSliceThread thread { "Clinamen WAV" };
     std::unique_ptr<juce::AudioFormatWriter::ThreadedWriter> writer;
     juce::SpinLock lock;
     juce::File file;
     std::atomic<juce::int64> written { 0 };
     std::atomic<bool> opened { false };
+    std::atomic<double> deviceRate { 0.0 }, fileRate { 0.0 };     // 0: nobody has said it
 
     JUCE_DECLARE_NON_COPYABLE (WavFile)
 };

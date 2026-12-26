@@ -40,6 +40,8 @@ public:
     State getState() const        { return (State) state.load(); }
     bool isActive() const         { return getState() != State::Idle; }
     bool hasReachedLimit() const  { return full.load(); }
+    /** The sample rate has changed while it recorded: it has to be stopped. */
+    bool isStale() const          { return isActive() && file.isStale(); }
     double seconds() const        { return (double) file.frames() / sampleRate.load(); }
     /** The loudest since the last call. */
     void takePeaks (float& l, float& r) { l = peakL.exchange (0.0f); r = peakR.exchange (0.0f); }
