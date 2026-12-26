@@ -157,7 +157,8 @@ EngineParams Model::engineParams() const noexcept
     {
         size_t i = 0;
         while (id != PARAMS[i].id) ++i;                        // a dozen of them, once per block
-        return raw[i]->load (std::memory_order_relaxed);
+        const float v = raw[i]->load (std::memory_order_relaxed);
+        return std::isfinite (v) ? v : PARAMS[i].def;          // a NaN would stay in the places of the circles
     };
     EngineParams p;
     p.playing = isPlaying();

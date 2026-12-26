@@ -172,7 +172,22 @@ void ClinamenProcessor::readState (const void* data, int sizeInBytes)
     if (! root.hasType ("CLINAMENSTATE")) return;
     auto params = root.getChildWithName (apvts.state.getType());
     model.tellStop();                                         // or a state that plays would seem to be the same as the one before
-    if (params.isValid()) apvts.replaceState (params);
+    if (params.isValid())
+    {
+        // what an older state does not have, or a damaged one has without a number, goes to its default (guide §6)
+        for (const auto& d : clinamen::PARAMS)
+        {
+            auto child = params.getChildWithProperty ("id", d.id);
+            if (! child.isValid())
+            {
+                child = ValueTree ("PARAM");
+                child.setProperty ("id", d.id, nullptr);
+                params.appendChild (child, nullptr);
+            }
+            if (! child.hasProperty ("value") || ! std::isfinite ((float) child["value"])) child.setProperty ("value", d.def, nullptr);
+        }
+        apvts.replaceState (params);
+    }
     if (getActiveEditor() == nullptr)                         // an open window keeps its size, and so the shape of its field
     {
         editorSize = { (int) root.getProperty ("width", 0), (int) root.getProperty ("height", 0) };
