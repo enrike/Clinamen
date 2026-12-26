@@ -771,7 +771,7 @@ bool FieldComponent::cancelDrag()
 }
 
 // ---------------------------------------------------------------- the menu of a pad (guide §3)
-enum MenuItem { Mute = 1, Reverse, Import, Lock, Clone, Delete, Stop, Play, Freeze, SoundBase = 100, CopySoundBase = 10000, CopyAllBase = 20000 };
+enum MenuItem { Mute = 1, Reverse, Import, Lock, Clone, Delete, Stop, Play, Freeze, CopySoundBase = 100, CopyAllBase = 200, SoundBase = 1000 };      // the sounds last: their ids only grow
 
 PopupMenu FieldComponent::makeMenu (int id) const
 {
@@ -829,17 +829,17 @@ void FieldComponent::menuChosen (int id, int item)
         case Freeze:  model.setFreeze (! model.isFrozen()); return;
         default: break;
     }
-    if (item >= CopySoundBase)
+    if (item >= SoundBase)
+    {
+        model.lastSampleId = item - SoundBase;
+        model.setPadSample (ids, item - SoundBase);
+    }
+    else if (item >= CopySoundBase)
     {
         const bool all = item >= CopyAllBase;
         const int slot = item - (all ? CopyAllBase : CopySoundBase);
         for (const auto& o : model.pads)
             if (o.slot == slot) { model.copyPad (id, { o.id }, all); return; }      // the loop ends here: copying may repaint, not move, the pads
-    }
-    else if (item >= SoundBase)
-    {
-        model.lastSampleId = item - SoundBase;
-        model.setPadSample (ids, item - SoundBase);
     }
 }
 
