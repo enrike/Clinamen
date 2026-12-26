@@ -119,9 +119,9 @@ void SampleRecorder::process (const float* outL, const float* outR, int n)
 
 void SampleRecorder::write (const float* const* from, int n)
 {
-    const auto left = (int64) (REC_MAX_SECONDS * sampleRate.load (relaxed)) - file.frames();
+    const auto was = file.frames(), left = (int64) (REC_MAX_SECONDS * sampleRate.load (relaxed)) - was;
     file.write (from, (int) std::min<int64> (n, left));
-    if (left <= n) full.store (true, relaxed);
+    if (left <= file.frames() - was) full.store (true, relaxed);       // what a slow disk did not take does not count
 }
 
 bool SampleRecorder::start (const File& target, String& error)

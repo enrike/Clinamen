@@ -277,7 +277,7 @@ void recorder (const Check& check, const File& folder)
 
     r.start (file, error);
     std::vector<float> second (48000, 0.25f);
-    for (int i = 0; i < 61; ++i)                               // no faster than the disk
+    for (int i = 0; i < 3000 && ! r.hasReachedLimit(); ++i)    // no faster than the disk: what it does not take in time is lost, and comes again here
     {
         r.process (second.data(), second.data(), 48000);
         Thread::sleep (12);

@@ -219,8 +219,9 @@ struct Runner : private Timer
                 check (! proc->model.isPlaying() && findButton (*editor, "Play") != nullptr, "a click stops and the button says Play");
 
                 editor->grabKeyboardFocus();
+                const bool had = editor->hasKeyboardFocus (true);      // macOS gives it to nobody when the tests run from a terminal
                 editor->keyPressed (KeyPress (KeyPress::escapeKey));
-                check (editor->hasKeyboardFocus (true), "after Esc the editor still has the keyboard");
+                check (! had || editor->hasKeyboardFocus (true), "after Esc the editor still has the keyboard" + String (had ? "" : " (not tried: it never had it here)"));
 
                 for (int w : { ClinamenEditor::MIN_W - 20, ClinamenEditor::MIN_W, 1000, 1280 })     // 20 less: the text is wider on macOS and Windows (guide §10)
                 {

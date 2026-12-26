@@ -53,7 +53,7 @@ void parameters (Rig& r)
 {
     const auto e = r.model.engineParams();
     const EngineParams web;
-    r.check (exactlyEqual (e.speed, 1.0) && std::abs (e.reach - 200) < 1e-3 && exactlyEqual (e.pitchMin, -12.0) && exactlyEqual (e.pitchMax, 12.0) && e.grid == web.grid
+    r.check (std::abs (e.speed - 1) < 1e-6 && std::abs (e.reach - 200) < 1e-3 && std::abs (e.pitchMin + 12) < 1e-5 && std::abs (e.pitchMax - 12) < 1e-5 && e.grid == web.grid
              && e.scale == ixi::kDefaultScale && ! e.freeze && ! e.bounce && std::abs (e.plate.amount - 0.5) + std::abs (e.plate.size - 0.5) + std::abs (e.plate.ring - 0.5) + std::abs (e.plate.damp - 0.5) < 1e-6,
              "the settings start as the web's");
     r.check (r.proc.getParameters().size() == NUM_PARAMS && NUM_PARAMS == 15, "fifteen parameters");

@@ -9,8 +9,8 @@ using namespace juce;
 // ---------------------------------------------------------------- texts
 String formatPitch (double st, bool cents)
 {
-    const int c = roundToInt (st * 100);
-    return (st > 0 ? "+" : "") + String (st, cents && c % 10 != 0 ? 2 : 1) + " st (" + (c > 0 ? "+" : "") + String (c) + " ct)";
+    const int c = roundToInt (st * 100);                       // the sign too: on Apple's processors a 0 may come as 1e-17
+    return (c > 0 ? "+" : "") + String (c / 100.0, cents && c % 10 != 0 ? 2 : 1) + " st (" + (c > 0 ? "+" : "") + String (c) + " ct)";
 }
 
 String formatPan (double pan)

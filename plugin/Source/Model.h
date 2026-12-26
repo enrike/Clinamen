@@ -57,7 +57,8 @@ constexpr int NUM_PARAMS = (int) std::size (PARAMS);
 
 inline juce::String formatDb (float db)
 {
-    return db <= MASTER_MIN_DB ? juce::String::fromUTF8 ("-\xe2\x88\x9e dB") : (db > 0 ? "+" : "") + juce::String (db, 1) + " dB";
+    const float shown = std::round (db * 10) / 10 + 0.0f;      // + 0: never "-0.0"
+    return db <= MASTER_MIN_DB ? juce::String::fromUTF8 ("-\xe2\x88\x9e dB") : (shown > 0 ? "+" : "") + juce::String (shown, 1) + " dB";
 }
 juce::String formatPitch (double st, bool cents);             // cents: two decimals when it is not a whole tenth
 juce::String formatPan (double pan);

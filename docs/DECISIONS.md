@@ -745,3 +745,7 @@ Known and left as in the web: a string longer than 4000 samples does not fit, so
 - **The limiter is the guide's** (owner, 26 Dec 2026): `ixi/source/Limiter.h`, unchanged from the template, with `Limiter` ON | OFF in SETTINGS, on from the start. It is the fifteenth parameter of the plugin (`limiter`) and is saved in the sessions too; a session without it
   (the web's, the presets, the ones of before) opens with it on, and "reset to default" turns it on. The delay is the same when it is off.
   The web keeps its own, that is the one of its saved output: the reference tests run the engine with the limiter off and put the web's after it (`tests/WebLimiter.h`), so they still compare every sample.
+- **Linux**: ASan + UBSan and TSan clean with the engine, the plugin and (for the first time with TSan) the host tests; pluginval 5.
+- **Windows and macOS, first full build** (26 Dec 2026, 63448e4): everything compiles, and the VST3 and the LV2 pass the host tests in both. On Apple's processors the engine gives the same samples as the web's. What failed:
+  - In the app: a 0 could be read as "+0.0 st" or "+0.0 dB" on macOS (1e-17: the processor rounds once where others do it twice). The sign goes with what is written now. And the minute of SAMPLING counted what a slow disk had not taken.
+  - In the tests: the engine's need 2 MB of stack, and Windows gives 1; a window lower than what was asked for, on a small screen; two values compared to the last bit; the keyboard, that macOS gives to no window there.
