@@ -951,6 +951,8 @@ void Model::onFilesLoaded (std::vector<Loaded> files, const Problems& problems, 
     for (auto& f : files)
         if (const int id = addToLibrary (std::move (f)); id != 0) added.push_back (id);
         else { notifyToast ("The library is full", true); break; }
+    // of two files with the same name the last one takes the place of the other, that is gone
+    added.erase (std::remove_if (added.begin(), added.end(), [this] (int id) { return getSample (id) == nullptr; }), added.end());
     linkPending();
     std::vector<int> ids;                                      // the ones that are still there
     if (what.pads == padsSerial)
