@@ -723,3 +723,22 @@ How it is made:
 - No learn, no other controllers: the host already moves the fourteen parameters.
 - Tests: `midi_tests.cpp`, `engine_tests.cpp`, and `host_tests.cpp` with the VST3 and the LV2.
 - Proposed to the guide session (26 Dec 2026): what a note does in an app where nothing is triggered, and the controllers that are parameters in a VST3.
+
+## Stage 7 of the port: final review (26 Dec 2026; branch `juce-port`)
+Plan approved by the owner on 26 Dec 2026. The code read whole, with a test for each error found (`robustness_tests.cpp`; each one was seen to fail before its correction):
+- **Two files with the same name loaded together** (from two folders, on a pad) closed the app: the second takes the place of the first in the library, and the pad was given the first. Now it gets the one that is there.
+- **Cents** worked out its step (10 or 50 cents) only when the window changed its size; the web does it with every change of the Pitch Range. Now the engine asks for it each time (`centsStep` in `Grid.h`), with the height of the field, that is also in the plugin's state.
+- **The sample rate changes while Rec WAV or SAMPLING record**: the file went on at the rate of its header, that is, at a wrong pitch from there on. Now the recording ends there, whole, and it is told in red. `WavFile` knows both rates; the audio thread writes nothing more, the timer closes it.
+- **The state asked by a host's thread while another one was being applied in the message thread** was the old one. Found with the guide's test (from StockSynth). The pattern of the guide (`TimedMessageLock.h`) has the same hole: told to its session.
+- **A parameter that is not a number** (a damaged state, or a host) stayed for ever in the places of the circles. It goes to its default, both in the state and in the engine's parameters.
+- **A parameter that an older state does not have** goes to its default (guide §6). JUCE 9.0.6 already does it in our test (the empty tree that it adds gets the default), but now it does not depend on that.
+- **0 Hz in `prepareToPlay`** (some hosts say it first): the same, no number was right after it. Now it takes 44100 until the true one comes.
+- **Damaged sample files**: with values far beyond any sound (1e30) the plate gave NaN until Stop: they are limited to +-1000. A length that does not fit in an `int` is refused before reading.
+- **The menu of a pad after 9900 samples** in one session took a sound for a pad: the ids of the samples only grow. They come last now.
+Looked at and right: the queue and its merging, the freeing of samples, the limits of the sources, deleting while a list is walked, Esc, the menus' look, `.WAV` in upper case, repaints at rest, bypass, mono output, rests of SpinDrum in names and texts (none).
+Known and left as in the web: a string longer than 4000 samples does not fit, so only over 96 kHz the lowest notes of Pluck go up.
+- **The presets** reach -4.6 dBFS at most, so the limiter never acts in them.
+- **The limiter, measured** (30 s of the engine without it, then each one over the same sound; Clinamen's: -1 dBFS, always on, recovers in 400 ms; the guide's: 0 dBFS, with a switch, recovers fast from one peak and slowly from many):
+  - With the Vol of the start (-1.9 dB) and 8 or 16 loud pads neither does anything (peaks from -6.7 to -2.5 dBFS). With 32 they act a little.
+  - Far over (Vol +6 dB), how much the volume moves: 16 pads 8.0 dB/s against 3.1; 32 pads 12.7 against 6.6; with the plate at 50 %, 6.7 against 2.8 and 12.0 against 5.6. The guide's moves the volume about half as much, and sounds from 0.3 to 0.5 dB louder.
+  - To decide by the owner.
