@@ -49,9 +49,10 @@ void ClinamenProcessor::timerCallback()
 
 void ClinamenProcessor::prepareToPlay (double sampleRate, int maxBlock)
 {
+    if (! (sampleRate > 0)) sampleRate = 44100;               // some hosts say 0 before they know it
     model.recorder.prepare (sampleRate, maxBlock);
-    if (sampleRate > 0) preparedRate = sampleRate;
-    recording.prepare (preparedRate);
+    preparedRate = sampleRate;
+    recording.prepare (sampleRate);
     engine.prepare (sampleRate);
     setLatencySamples (clinamen::Engine::latency (sampleRate));
 }
