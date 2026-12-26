@@ -3,7 +3,7 @@
 Read first: the guide (https://github.com/enrike/ixi-juce-guide), `CLAUDE.md`, `docs/DECISIONS.md` (the why of everything), then this.
 The whole app is `web/index.html`. `README.md` and `docs/screenshot.png` show it to others: keep them up to date. The owner treats it as an experiment: big changes are expected, and parts may be thrown away.
 
-Guide: ecd9ad7 (the guide commit this app is up to date with). Not taken from it: the common limiter (its row 30), as Clinamen has its own until the owner looks at it (stage 7).
+Guide: ecd9ad7 (the guide commit this app is up to date with).
 
 ## The port to JUCE (26 Dec 2026; go on from here)
 Branch `juce-port`, from `main` (02e9913). The instructions are `docs/port-prompt.md`; the plan, what was decided and where each file comes from, the last section of `docs/DECISIONS.md`.
@@ -20,7 +20,7 @@ Branch `juce-port`, from `main` (02e9913). The instructions are `docs/port-promp
 | 4 Sessions, presets and the plugin's whole state | done and pushed on 26 Dec 2026; the owner tried the Linux build ("todo ok"). It opens the web's sessions, the old ones too, and the web opens its |
 | 5 SAMPLING, Rec WAV, the background image | done and pushed on 26 Dec 2026, without building on GitHub (owner); the owner tried it in the Linux build of stage 6 (ok) |
 | 6 MIDI | done and pushed on 26 Dec 2026, with a Linux build on GitHub. **The owner has no way to try it**: tested only by the automatic tests (the engine, the plugin, and the VST3 and the LV2 in a host). A note turns the Mute of its pad on or off (36 = pad 1); CC 120/123 are Stop; Play is a parameter |
-| 7 Final review | **going on**. Linux: the code read whole, ten errors corrected with their tests, all the tests and pluginval 5 pass. Not pushed yet. Missing: ASan, UBSan and TSan of the corrections, the limiter (owner), Windows and macOS |
+| 7 Final review | **going on**. Linux: the code read whole, ten errors corrected with their tests, all the tests and pluginval 5 pass. Not pushed yet. The limiter is the guide's now (owner). Missing: Windows and macOS, and the questions at the end |
 
 - **Seen by hand in 3b** (the real Standalone, with a pretended mouse and keyboard on Linux): moving and folding cards, Esc, the help, full screen, F after a click on the panel.
 - **Tests**: `clinamen_engine_tests <rate>`, `clinamen_plugin_tests`, `clinamen_host_tests` (VST3 and LV2), pluginval 5 (VST3): all pass on Linux. ASan + UBSan: the three of them. TSan: the engine with two threads, and the plugin tests, without reports.
@@ -38,8 +38,6 @@ Branch `juce-port`, from `main` (02e9913). The instructions are `docs/port-promp
   Not tried: a real keyboard, nor a clip in a DAW.
 - **For 7**, what there is:
   - The table of `docs/port-prompt.md`: ASan, UBSan, TSan, pluginval, Windows and macOS. Windows and macOS have never been built: they need a push and a manual full build on GitHub (guide §7), that is, the owner's yes.
-  - **The limiter, to be decided by the owner**: the guide has a common one (`templates/source/Limiter.h`, §6, row 30 of its SYNC.md: 0 dBFS, with a switch in SETTINGS). Clinamen has its own, from which that one comes: -1 dBFS, always on. `check-guide.sh`
-    says that `dsp/Limiter.h` differs: it is this.
   - What waits for the owner: "Waiting for the owner", below.
   - Before a public version: the plugin's code, the trademark check, a release (guide §8: a full build of the branch before the tag).
 - **Still not decided** (ask first): the plugin's code (`Clnm`, provisional), a global Detune, changes in "reset to default", chords in Note.
@@ -104,7 +102,6 @@ Branch `juce-port`, from `main` (02e9913). The instructions are `docs/port-promp
 ## Waiting for the owner
 1. To hear the port, when there is a build to download (the next "sube"): Play and Stop, the eight pads that move, with the six sources, whether anything clicks. 2. Whether the app opens playing (as the others, as it is now) or stopped (as the web). 3. The last sample of a loop (DECISIONS, last section).
 4. Before the first public version: a trademark check of the name, and the code of the plugin.
-5. The limiter (stage 7): Clinamen's or the guide's; the measures, in DECISIONS.
 
 ## Next: the port to C++/JUCE (plan of the owner, through the guide session, 25 Dec 2026)
 - The questions by ear are closed (25 Dec 2026).

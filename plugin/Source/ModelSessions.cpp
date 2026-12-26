@@ -121,6 +121,7 @@ var Model::toSessionJson() const
     root->setProperty ("vol", rounded (Decibels::decibelsToGain ((double) param ("masterVolume"), (double) MASTER_MIN_DB), 5));
     root->setProperty ("bounce", isBouncing());
     root->setProperty ("freeze", isFrozen());
+    root->setProperty ("limiter", param ("limiter") >= 0.5f);
 
     // the whole library, and what a session wanted and has not come: one that is still loading, or missing, is not lost by saving again.
     // The names are unique: what is to come will take the place of the one that has its name now
@@ -205,6 +206,7 @@ void Model::applySettings (const var& d)
     for (int i = 0; i < ixi::kNumScales; ++i) if (g["scale"].toString() == ixi::kScales[i].id) to["scale"] = (float) i;
     to["bounce"] = (bool) d["bounce"] ? 1.0f : 0.0f;
     to["freeze"] = (bool) d["freeze"] ? 1.0f : 0.0f;
+    if (d.hasProperty ("limiter")) to["limiter"] = (bool) d["limiter"] ? 1.0f : 0.0f;      // not there (the web, the presets): on
     if (isNumber (d["vol"])) to["masterVolume"] = (float) Decibels::gainToDecibels (number (d["vol"], 0, 2, 0.8), (double) MASTER_MIN_DB);
     else to.erase ("masterVolume");
     setParams (to);

@@ -141,6 +141,7 @@ void Engine::quantum() noexcept
     if (p.playing) clock += QUANTUM;
     if (plateOn) plate.end (L.data(), R.data());
     master();
+    limiter.on.store (p.limiter, std::memory_order_relaxed);
     if (p.playing || gain > 0 || ! limiter.empty()) limiter.process (L.data(), R.data(), QUANTUM);   // stopped: until its 3 ms are out
 }
 

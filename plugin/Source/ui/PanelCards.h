@@ -215,7 +215,7 @@ public:
     PanelButton imageBtn { "Load Image", PanelButton::normal(), 11.0f }, imageDelete { ixi::ui::u8 (IXI_TIMES), PanelButton::danger(), 12.0f };
     SliderRow amount;                                          // these two, only with an image
     SwitchRow fit { ixi::ui::slate700, "Stretch", "Crop" };
-    SwitchRow animation { ixi::ui::slate800 }, outline { ixi::ui::slate800 };
+    SwitchRow animation { ixi::ui::slate800 }, outline { ixi::ui::slate800 }, limiter { ixi::ui::slate800 };
     ixi::ui::ConfirmButton resetBtn { "reset to default", PanelButton::danger(), 10.0f };
 
 private:

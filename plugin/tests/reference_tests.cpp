@@ -1,10 +1,12 @@
 // Clinamen — engine tests: the C++ engine against the web's, from what plugin/tests/web/make-reference.js saved.
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "Checks.h"
+#include "WebLimiter.h"
 #include "dsp/BuiltInSounds.h"
 #include "dsp/Engine.h"
 #include "dsp/PlateShapes.h"
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstdio>
@@ -214,7 +216,8 @@ struct Scene
     static void known (bool ok, const std::string& what) { if (! ok) check (false, "the scene's \"" + what + "\" reaches the engine"); }
 };
 
-/** The same scene in the C++ engine: what comes out and the state of every pad, against what the web gave. */
+/** The same scene in the C++ engine: what comes out and the state of every pad, against what the web gave.
+    The web's sound went through its own limiter, and the app has the guide's: here it is off, so that it is only a delay, and the web's comes after. */
 static void sceneTest (const std::string& name, double rate)
 {
     Scene s (name);
@@ -226,7 +229,11 @@ static void sceneTest (const std::string& name, double rate)
 
     Engine e;
     e.prepare (rate);
+    s.params.limiter = false;
     std::array<float, 128> L {}, R {};
+    const size_t late = (size_t) Engine::latency (rate);
+    std::vector<float> outL, outR;                               // all that comes out
+    std::vector<bool> plays;
     bool finite = true;
     double heard = 0, audio = 0, plate = 0, place = 0, note = 0, level = 0, head = 0;
     int firstBad = -1;
@@ -235,15 +242,12 @@ static void sceneTest (const std::string& name, double rate)
     {
         s.send (e, b);
         e.process (L.data(), R.data(), 128, s.params);
+        outL.insert (outL.end(), L.begin(), L.end());
+        outR.insert (outR.end(), R.begin(), R.end());
+        plays.push_back (s.params.playing);
         if (b % s.keep != 0) continue;
         const float* r = &ref[at];
         at += frame;
-        for (size_t i = 0; i < 128; ++i)
-        {
-            finite = finite && std::isfinite (L[i]) && std::isfinite (R[i]);          // std::max would let a NaN by
-            heard = std::max ({ heard, (double) std::abs (r[i]), (double) std::abs (r[128 + i]) });
-            audio = std::max ({ audio, (double) std::abs (L[i] - r[i]), (double) std::abs (R[i] - r[128 + i]) });
-        }
         for (int k = 0; k < s.pads; ++k)
         {
             const float* w = r + 256 + STATE * (size_t) k;       // active dying x y sx sy line d prox pg env pos dr starts
@@ -273,7 +277,31 @@ static void sceneTest (const std::string& name, double rate)
         if (s.plate)
             for (size_t j = 0; j < (size_t) PLATE_MODES; ++j)
                 plate = std::max (plate, (double) std::abs (e.getPlate().levels()[j] - r[256 + STATE * (size_t) s.pads + j]));
-        if (firstBad < 0 && (plate > 1e-4 || place > 1e-6 || note > 1e-5 || level > 1e-6 || audio > 1e-6 || head > 0.02)) firstBad = b;
+        if (firstBad < 0 && (plate > 1e-4 || place > 1e-6 || note > 1e-5 || level > 1e-6 || head > 0.02)) firstBad = b;
+    }
+    for (size_t more = 0; more < late; more += 128)
+    {
+        e.process (L.data(), R.data(), 128, s.params);
+        outL.insert (outL.end(), L.begin(), L.end());
+        outR.insert (outR.end(), R.begin(), R.end());
+    }
+    WebLimiter web;
+    web.prepare (rate);
+    for (int b = 0; b < s.blocks; ++b)
+    {
+        std::copy_n (outL.begin() + (std::ptrdiff_t) ((size_t) b * 128 + late), 128, L.begin());
+        std::copy_n (outR.begin() + (std::ptrdiff_t) ((size_t) b * 128 + late), 128, R.begin());
+        const auto silent = [] (float v) { return v >= 0 && v <= 0; };
+        if (plays[(size_t) b] || ! web.empty() || ! std::all_of (L.begin(), L.end(), silent) || ! std::all_of (R.begin(), R.end(), silent)) web.process (L.data(), R.data(), 128);      // stopped, it stands still
+        if (b % s.keep != 0) continue;
+        const float* r = &ref[frame * (size_t) (b / s.keep)];
+        for (size_t i = 0; i < 128; ++i)
+        {
+            finite = finite && std::isfinite (L[i]) && std::isfinite (R[i]);          // std::max would let a NaN by
+            heard = std::max ({ heard, (double) std::abs (r[i]), (double) std::abs (r[128 + i]) });
+            audio = std::max ({ audio, (double) std::abs (L[i] - r[i]), (double) std::abs (R[i] - r[128 + i]) });
+        }
+        if (firstBad < 0 && audio > 1e-6) firstBad = b;
     }
     const std::string where = firstBad < 0 ? "" : "; first at block " + std::to_string (firstBad);
     check (place < 1e-6 && note < 1e-5 && level < 1e-6, name + ": the circles as in the web: at most " + sci (place) + " of the field, " + sci (note) + " st, " + sci (level) + " of level away" + where);

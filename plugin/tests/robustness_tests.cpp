@@ -222,7 +222,7 @@ bool robustnessTestsDone (const Check& check)
             check (a.run (200) >= 0, "a file with numbers beyond any sound gives no NaN");
             m.setSource (Source::Lines);
             const float after = a.run (300);
-            check (after > 0.01f && after < 1, "and what comes after it sounds as always: " + String (after, 3));
+            check (after > 0.01f && after < 1.0001f, "and what comes after it sounds as always: " + String (after, 3));
             // the ids of the samples never come back: after thousands of them, the menu of a pad still tells a sound from a pad
             for (int i = 0; i < 25000; ++i)
             {

@@ -88,7 +88,7 @@ void againstTheWeb (const Check& check, const File& folder)
         app.model.applySessionJson (c["session"], {});
         const var mine = app.model.toSessionJson();
         // of `samples`, ours has also the missing ones, and the paths; id: the web gives a new one to the image every time
-        const auto d = difference (c["result"], mine, { "version", "samples", "activeSample", "id" });
+        const auto d = difference (c["result"], mine, { "version", "samples", "activeSample", "id", "limiter" });
         check (d.isEmpty(), "a session of the web, \"" + name + "\": as the web opens it " + d);
 
         App other;
@@ -253,6 +253,15 @@ void states (const Check& check)
         there = there && std::abs (s.x - (float) was["pads"][(int) k]["x"]) < 0.01f && std::abs (s.y - (float) was["pads"][(int) k]["y"]) < 0.01f;
     }
     check (there, "and in the engine they are there too");
+
+    m.setParam ("limiter", 0);
+    var session = m.toSessionJson();
+    other.model.applySessionJson (session, {});
+    check (! other.model.engineParams().limiter, "the limiter turned off is in the session");
+    session.getDynamicObject()->removeProperty ("limiter");
+    other.model.applySessionJson (session, {});
+    check (other.model.engineParams().limiter, "and a session that does not have it opens with it on");
+    m.setParam ("limiter", 1);
 
     // asked right after it was given, before the engine works again: the new one, not what the engine still says
     const auto now = other.model.toSessionJson();

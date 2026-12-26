@@ -1,4 +1,4 @@
-// Clinamen — the output limiter (web/index.html, `Limiter`). No JUCE, no allocation after prepare().
+// Clinamen — the limiter of the web (web/index.html, `Limiter`), only for the tests: the saved output of the web went through it, and the app has the guide's (ixi/source/Limiter.h).
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
@@ -11,7 +11,7 @@ namespace clinamen
 
 /** Both channels alike: over CEILING it lowers the volume, never bends the wave. The sound goes out 3 ms late, so that the gain is already down
     when a peak comes; it recovers in ~400 ms. */
-class Limiter
+class WebLimiter
 {
 public:
     static constexpr double CEILING = 0.89;                       // -1 dBFS

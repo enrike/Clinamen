@@ -758,6 +758,8 @@ SettingsCard::SettingsCard (Model& m) : ModelCard (m, "set", "Settings")
     init (animation, "Pad animation", "Playhead and pulses of the pads, and the ring of a circle that changes note. Turn off to save CPU on slow computers",
           [this] (bool on) { model.setPadAnimation (on); });
     init (outline, "Pad outline", "A thin dark line around the pads. It changes nothing in the sound", [this] (bool on) { model.setPadOutline (on); });
+    init (limiter, "Limiter", "When a lot sounds at once it lowers the volume for a moment, so that it does not distort. It acts only over 0 dBFS",
+          [this] (bool on) { model.setParam ("limiter", on ? 1.0f : 0.0f); });
     resetBtn.setTooltip ("Back to the default settings and pad layout and the cards as they were (keeps the samples, the pad sounds and the session list)");
     resetBtn.onConfirm = [this] { model.resetToDefault(); };
     add ({ &resetBtn });
@@ -827,6 +829,7 @@ void SettingsCard::sync()
     setShape (model.hasImage() ? 1 : 0);
     animation.sw.setState (model.padAnimation);
     outline.sw.setState (model.padOutline);
+    limiter.sw.setState (model.param ("limiter") >= 0.5f);
     setBadge (grid == ixi::PitchGrid::Off ? String() : String (grid == ixi::PitchGrid::Scale ? ixi::kScales[scale].name : ixi::kPitchGridNames[(int) grid]), Badge::Tone::info, "Grid", true);
 }
 
@@ -865,6 +868,7 @@ void SettingsCard::rows (CardRows& r)
     r.separator();
     r.toggle (animation);
     r.toggle (outline);
+    r.toggle (limiter);
     r.separator();
     r.put (resetBtn, r.row (20).removeFromRight (104));
 }

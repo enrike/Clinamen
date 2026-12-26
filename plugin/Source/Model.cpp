@@ -167,6 +167,7 @@ EngineParams Model::engineParams() const noexcept
     p.reach = get ("reach");
     p.freeze = get ("freeze") >= 0.5;
     p.bounce = get ("bounce") >= 0.5;
+    p.limiter = get ("limiter") >= 0.5;
     p.plate = { get ("plate"), get ("plateSize"), get ("plateRing"), get ("plateDamp") };
     p.pitchMin = get ("pitchMin");
     p.pitchMax = std::max (get ("pitchMax"), p.pitchMin + 1);  // a host can cross them

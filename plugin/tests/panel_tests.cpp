@@ -56,7 +56,7 @@ void parameters (Rig& r)
     r.check (exactlyEqual (e.speed, 1.0) && std::abs (e.reach - 200) < 1e-3 && exactlyEqual (e.pitchMin, -12.0) && exactlyEqual (e.pitchMax, 12.0) && e.grid == web.grid
              && e.scale == ixi::kDefaultScale && ! e.freeze && ! e.bounce && std::abs (e.plate.amount - 0.5) + std::abs (e.plate.size - 0.5) + std::abs (e.plate.ring - 0.5) + std::abs (e.plate.damp - 0.5) < 1e-6,
              "the settings start as the web's");
-    r.check (r.proc.getParameters().size() == NUM_PARAMS && NUM_PARAMS == 14, "fourteen parameters");
+    r.check (r.proc.getParameters().size() == NUM_PARAMS && NUM_PARAMS == 15, "fifteen parameters");
     auto* reach = r.proc.apvts.getParameter ("reach");
     r.check (std::abs (reach->convertFrom0to1 (0.5f) - 154.9f) < 0.1f && reach->getText (reach->convertTo0to1 (300), 20) == "300", "Reach goes even in ratio");
     r.check (r.proc.apvts.getParameter ("plateRing")->getText (0.5f, 20) == "0.80 s" && r.proc.apvts.getParameter ("plateSize")->getText (0.3f, 20) == "30%", "and the host reads the units of the panel");

@@ -51,6 +51,7 @@ inline constexpr ParamDef PARAMS[] = {
     { "pitchMax",     "Pitch Range Max", -36.0f, 36.0f,  12.0f,  "st", ParamDef::Int },
     { "pitchGrid",    "Pitch Grid",      0.0f,   (float) (ixi::kNumPitchGrids - 1), 0.0f, "", ParamDef::Choice },
     { "scale",        "Scale",           0.0f,   (float) (ixi::kNumScales - 1), (float) ixi::kDefaultScale, "", ParamDef::Choice },
+    { "limiter",      "Limiter",         0.0f,   1.0f,   1.0f,   "",   ParamDef::Bool },
 };
 constexpr int NUM_PARAMS = (int) std::size (PARAMS);
 

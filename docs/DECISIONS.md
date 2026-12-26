@@ -741,4 +741,7 @@ Known and left as in the web: a string longer than 4000 samples does not fit, so
 - **The limiter, measured** (30 s of the engine without it, then each one over the same sound; Clinamen's: -1 dBFS, always on, recovers in 400 ms; the guide's: 0 dBFS, with a switch, recovers fast from one peak and slowly from many):
   - With the Vol of the start (-1.9 dB) and 8 or 16 loud pads neither does anything (peaks from -6.7 to -2.5 dBFS). With 32 they act a little.
   - Far over (Vol +6 dB), how much the volume moves: 16 pads 8.0 dB/s against 3.1; 32 pads 12.7 against 6.6; with the plate at 50 %, 6.7 against 2.8 and 12.0 against 5.6. The guide's moves the volume about half as much, and sounds from 0.3 to 0.5 dB louder.
-  - To decide by the owner.
+  - Heard by the owner too (24 pads, Vol +6 dB): hardly any difference.
+- **The limiter is the guide's** (owner, 26 Dec 2026): `ixi/source/Limiter.h`, unchanged from the template, with `Limiter` ON | OFF in SETTINGS, on from the start. It is the fifteenth parameter of the plugin (`limiter`) and is saved in the sessions too; a session without it
+  (the web's, the presets, the ones of before) opens with it on, and "reset to default" turns it on. The delay is the same when it is off.
+  The web keeps its own, that is the one of its saved output: the reference tests run the engine with the limiter off and put the web's after it (`tests/WebLimiter.h`), so they still compare every sample.

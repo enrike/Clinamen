@@ -11,7 +11,7 @@
 
 #include "Commands.h"
 #include "Grid.h"
-#include "Limiter.h"
+#include "../ixi/source/Limiter.h"
 #include "Plate.h"
 #include "Random.h"
 #include "sources/Blows.h"
@@ -54,6 +54,7 @@ struct EngineParams
     double centsStep = 10.0;
     double aspect = 4.0 / 3.0;                         // the field's width over its height
     bool bounce = false, freeze = false;
+    bool limiter = true;                               // off, the sound is as late
     Plate::Settings plate;                             // off, as in the web's engine: the app turns it on
 };
 
@@ -130,7 +131,7 @@ public:
     /** Before the first process(), and when the sample rate changes: the pads stay as they are, their sound starts again. */
     void prepare (double sampleRate);
     /** The limiter needs to see 3 ms ahead: the output is that late. To be told to the host. */
-    static int latency (double sampleRate) { return Limiter::latency (sampleRate); }
+    static int latency (double sampleRate) { return ixi::Limiter::latency (sampleRate); }
     void process (float* outL, float* outR, int n, const EngineParams&) noexcept;
     /** Audio thread, between two process(): a MIDI note. The pad with that number is muted, or not any more, from the next QUANTUM on. */
     void toggleMute (int number) noexcept;
@@ -185,7 +186,7 @@ private:
     double fadeStep = 0.0, envStep = 0.0, cutStep = 0.0, smooth = 0.0, volSmooth = 0.0;
     double gain = 0.0;           // Play / Stop fade, 30 ms
     double vol = -1.0;           // the master as it is now, on its way to EngineParams::vol; < 0 = not taken yet
-    Limiter limiter;
+    ixi::Limiter limiter;
     std::array<Lines, MAX_PADS> lines;                 // the voices of each pad
     std::array<Bands, MAX_PADS> bands;                 // of Spectral and Breath
     std::array<Breath, MAX_PADS> breath;
