@@ -33,7 +33,8 @@ Branch `juce-port`, from `main` (02e9913). The instructions are `docs/port-promp
 - **Sessions**: `ModelSessions.cpp`, and the last section of DECISIONS. `node plugin/tests/web/make-sessions.js` makes the sessions of the web that the tests open, and also opens in the web the ones that `clinamen_plugin_tests <folder>` saves.
 - **Seen by hand in 5** (the real Standalone on Linux, without a sound card: a null device that goes much faster than real time): R starts, the minute ends it, the file is in Music/Clinamen/recordings and in the library.
 - **Stage 5**: `SampleRecorder.*`, `WavFile.h`, `SamplingCard` and the image row in `ui/PanelCards.*`, Rec WAV in `ui/TopBar.*` and `PluginProcessor`; the why, in the last section of DECISIONS. `media_tests.cpp` tests all of it.
-- **Stage 6**: `ClinamenProcessor::processBlock` reads the messages, `Engine::toggleMute` does the work in the audio thread and `Model::readEngine` brings the Mute back to the interface; the why, in the last section of DECISIONS. `midi_tests.cpp` tests it.
+- **Stage 6**: `ClinamenProcessor::processBlock` reads the messages, `Engine::toggleMute` does the work in the audio thread and `Model::readEngine` brings the Mute back to the interface; the why, in the last section of DECISIONS. `midi_tests.cpp` tests it. **Play is a parameter** (owner): a host can
+  start Clinamen again after a CC 123; `Model::stop` (audio thread) and `Model::tellStop` (message thread).
   Not tried: a real keyboard, nor a clip in a DAW.
 - **For 7**, what there is:
   - The table of `docs/port-prompt.md`: ASan, UBSan, TSan, pluginval, Windows and macOS. Windows and macOS have never been built: they need a push and a manual full build on GitHub (guide §7), that is, the owner's yes.
@@ -41,7 +42,7 @@ Branch `juce-port`, from `main` (02e9913). The instructions are `docs/port-promp
     says that `dsp/Limiter.h` differs: it is this.
   - What waits for the owner to try or to hear: "Waiting for the owner", below, and stages 5 and 6.
   - Before a public version: the plugin's code, the trademark check, a release (guide §8: a full build of the branch before the tag).
-- **Still not decided** (ask first): whether **Play is a parameter** of the plugin, as in Slicer, GrainBox, StockSynth and SHELL, so that a host can start it again after a CC 123 (DECISIONS, last section); the plugin's code (`Clnm`, provisional), a global Detune, changes in "reset to default", chords in Note.
+- **Still not decided** (ask first): the plugin's code (`Clnm`, provisional), a global Detune, changes in "reset to default", chords in Note.
 
 ## The web prototype, closed (26 Dec 2026)
 **`web/` is closed** (owner, 26 Dec 2026), at 213b879: next is the port, in a new session that starts from `docs/port-prompt.md`.

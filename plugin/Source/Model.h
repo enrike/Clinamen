@@ -33,7 +33,11 @@ struct ParamDef
     const char* unit;
     enum Kind { Float, Int, Bool, Choice } kind;
 };
+/** Play is one of them, as in the other apps, but it is no setting: no session, `new session` nor `reset to default` touches it. The app opens playing:
+    a plugin that opened stopped would be silent in its song. */
+inline constexpr const char* PLAY = "play";
 inline constexpr ParamDef PARAMS[] = {
+    { PLAY,           "Play",            0.0f,   1.0f,   1.0f,   "",   ParamDef::Bool },
     { "masterVolume", "Master Volume",   MASTER_MIN_DB, 6.0f, MASTER_DEFAULT_DB, "dB", ParamDef::Float },
     { "speed",        "Speed",           0.0f,   3.0f,   1.0f,   "x",  ParamDef::Float },
     { "reach",        "Reach",           (float) REACH_MIN, (float) REACH_MAX, 200.0f, "", ParamDef::Float },
@@ -143,8 +147,6 @@ public:
     void notifyToast (const juce::String& s, bool isError = false) { listeners.call ([&] (Listener& l) { l.toast (s, isError); }); }
 
     // ---- what the audio thread reads ----
-    /** The app opens playing, as the others: a plugin that opened stopped would be silent in its song. */
-    std::atomic<bool> playing { true };
     /** The shape of the field, which gives the distances. The last one stays with the editor closed, as in the web. */
     std::atomic<double> aspect { 959.0 / 946.0 };             // the one of the window that opens first
     /** The ruler's tick, 10 cents or 50 in a low field: what Cents rounds to. */
@@ -152,10 +154,12 @@ public:
     /** All but the master volume. From any thread. */
     EngineParams engineParams() const noexcept;
 
-    bool isPlaying() const { return playing.load(); }
-    void togglePlay();
-    /** From any thread (MIDI): as the button. The interface hears of it by readEngine(). */
-    void stop() noexcept { playing = false; }
+    bool isPlaying() const { return playParam->getValue() >= 0.5f; }
+    void togglePlay()      { setParam (PLAY, isPlaying() ? 0.0f : 1.0f); }
+    /** From the audio thread (MIDI): no locks. It stops at once, and the host and the interface hear of it by tellStop(). */
+    void stop() noexcept   { playParam->setValue (0.0f); stopToTell = true; }
+    /** Message thread: often (readEngine does it), and before the parameters are replaced. */
+    void tellStop();
     float param (const char* id) const { return apvts.getRawParameterValue (id)->load(); }
     void setParam (const char* id, float value);              // as an edit of the user, with its gesture
     // a slider: the host records it as one gesture
@@ -366,6 +370,8 @@ private:
 
     juce::AudioProcessorValueTreeState& apvts;
     std::array<const std::atomic<float>*, NUM_PARAMS> raw {};
+    juce::AudioProcessorParameter* playParam = nullptr;       // read here and not in `raw`, that hears of stop() later
+    std::atomic<bool> stopToTell { false };
     std::array<float, NUM_PARAMS> seenParams {};              // the host changes them too: the editor hears of it
     struct Mix { int id; float difference, now; };
     std::vector<Mix> mix;
@@ -404,7 +410,7 @@ private:
     juce::ListenerList<Listener> listeners;
     int nextPadId = 1;
     uint32_t seenBlocks = 0;
-    bool seenPlaying = true;
+    bool seenPlaying = false;
     double seenAt = -1e9;                                     // ms: when the engine last worked
     bool engineRuns = false;
     int loading = 0;

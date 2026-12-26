@@ -270,6 +270,10 @@ struct Runner : private Timer
                 run (20, 512, nullptr, &stop);
                 const float stopped = run (10, 512);
                 check (playing > 0.001f && stopped <= 0.0f, "MIDI CC 123 stops it (rms " + String (playing, 3) + ", " + String (stopped, 3) + ")");
+                for (auto* p : inst->getParameters()) if (p->getName (100) == "Play") p->setValueNotifyingHost (1.0f);
+                run (20, 512);
+                const float again = run (10, 512);
+                check (again > 0.001f, "and its parameter Play starts it again (rms " + String (again, 3) + ")");
                 String err;                                    // the project is closed and opened again
                 inst.reset();
                 inst = formats.createPluginInstance (description, 48000, 512, err);

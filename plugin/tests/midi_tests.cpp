@@ -184,6 +184,71 @@ void stop (Host& h, const Check& check)
     }
 }
 
+/** Play is a parameter: what stops by MIDI, the host hears of it, and can start it again. */
+void playParameter (Host& h, const Check& check)
+{
+    auto& m = h.model;
+    auto* play = h.proc.apvts.getParameter (PLAY);
+    struct Heard : AudioProcessorParameter::Listener
+    {
+        void parameterValueChanged (int, float v) override { values.add (v); }
+        void parameterGestureChanged (int, bool on) override { gestures += on ? 1 : 100; }
+        Array<float> values;
+        int gestures = 0;
+    } heard;
+    play->addListener (&heard);
+    const auto told = [&] { return (m.param (PLAY) >= 0.5f) == m.isPlaying(); };
+
+    h.read();
+    check (play->getName (20) == "Play" && play->getDefaultValue() > 0.5f && m.isPlaying(), "Play is a parameter, and starts on");
+    h.block ({ cc (123) });
+    check (heard.values.isEmpty() && ! m.isPlaying(), "CC 123 stops in the audio thread, which tells nobody");
+    h.read();
+    check (heard.values == Array<float> { 0.0f } && heard.gestures == 101 && told(), "the message thread tells the host, once and as a gesture");
+    h.read();
+    check (heard.values.size() == 1, "and no more");
+
+    // the host starts it again, and the interface sees it
+    h.settingNews = 0;
+    const auto given = m.pads[0].given;
+    play->setValueNotifyingHost (1.0f);
+    check (h.run (100) > 0.02f, "the host starts it again");
+    h.read();
+    check (h.settingNews == 1 && m.pads[0].given == given + 1 && told(), "the interface hears of it once, and the pads flash");
+    h.block ({ cc (123) });
+    play->setValueNotifyingHost (1.0f);                        // before the message thread has said anything, as in an export
+    h.read();
+    check (m.isPlaying() && told() && h.run (100) > 0.02f, "also when it comes before the news of the stop");
+
+    // the state
+    MemoryBlock playing, stopped;
+    h.proc.getStateInformation (playing);
+    h.block ({ cc (123) });
+    h.proc.getStateInformation (stopped);
+    {
+        Host other;
+        other.proc.setStateInformation (stopped.getData(), (int) stopped.getSize());
+        check (! other.model.isPlaying() && other.run (100) <= 0.0f, "a state asked for just after CC 123: the project opens stopped");
+        other.proc.setStateInformation (playing.getData(), (int) playing.getSize());
+        check (other.model.isPlaying() && other.run (100) > 0.02f, "and one that was playing opens playing");
+    }
+    h.proc.setStateInformation (playing.getData(), (int) playing.getSize());
+    h.read();
+    check (m.isPlaying() && told(), "a state that plays, just after CC 123, plays");
+
+    // it is no setting
+    m.togglePlay();
+    m.newSession();
+    m.resetToDefault();
+    m.selectSession (0);
+    h.read();
+    check (! m.isPlaying(), "stopped, no session nor reset to default starts it");
+    m.togglePlay();
+    m.newSession();
+    h.read();
+    play->removeListener (&heard);
+}
+
 /** The same samples, whatever the blocks of the host are: a note counts from its own sample on. */
 void timing (const Check& check)
 {
@@ -228,6 +293,8 @@ void threads (Host& h, const Check& check)
         for (int i = 0; i < 1500; ++i)
         {
             h.block ({ on (36 + i % 8) }, 64, i % 64);
+            if (i % 50 == 0) h.block ({ cc (123) }, 64);
+            if (i % 70 == 0) h.proc.apvts.getParameter (PLAY)->setValueNotifyingHost (1.0f);      // the automation of a host comes here too
             if (i % 16 == 0) std::this_thread::sleep_for (std::chrono::microseconds (200));
         }
         done = true;
@@ -238,11 +305,12 @@ void threads (Host& h, const Check& check)
         h.read();
         MemoryBlock mb;
         if (n % 10 == 0) h.proc.getStateInformation (mb);
+        if (n % 7 == 0) h.model.togglePlay();
     }
     audio.join();
     h.send ({});
     h.send ({});
-    check (h.agree(), "1500 notes while the hand turns the same Mutes: at the end the engine and the interface say the same");
+    check (h.agree() && (h.model.param (PLAY) >= 0.5f) == h.model.isPlaying(), "1500 notes and some CC 123 while the hand turns the same Mutes and Play: at the end the engine, the interface and the host say the same");
 }
 } // namespace
 
@@ -254,6 +322,7 @@ void midiTests (const Check& check)
     withTheRest (*h, check);
     state (*h, check);
     stop (*h, check);
+    playParameter (*h, check);
     timing (check);
     threads (*h, check);
 }

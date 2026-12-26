@@ -196,7 +196,7 @@ void Model::applySettings (const var& d)
 {
     const var g = d["settings"];
     std::map<String, float> to;
-    for (auto& def : PARAMS) to[def.id] = def.def;
+    for (auto& def : PARAMS) if (String (def.id) != PLAY) to[def.id] = def.def;
     for (const auto* id : NUMBER_SETTINGS)
         for (auto& def : PARAMS) if (String (def.id) == id) to[id] = (float) number (g[id], def.min, def.max, def.def);
     if (! g.hasProperty ("plate")) to["plate"] = 0;            // saved before there was a plate
@@ -417,7 +417,7 @@ String Model::selectSession (int index)
 void Model::newSession()
 {
     std::map<String, float> to;
-    for (auto& def : PARAMS) if (String (def.id) != "masterVolume") to[def.id] = def.def;
+    for (auto& def : PARAMS) if (String (def.id) != "masterVolume" && String (def.id) != PLAY) to[def.id] = def.def;
     setParams (to);
     background = Colours::white;
     clearImage();

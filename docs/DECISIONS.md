@@ -554,7 +554,7 @@ Plan approved by the owner on 26 Dec 2026, with these three points:
 
 Decided on the way:
 - It opens **playing**, as the other apps (the web opens stopped because the browser does not let it sound without a click). A plugin that opened stopped would be silent in its song. Told to the owner; the web
-  is the reference, so it can still be changed.
+  is the reference, so it can still be changed. (Since stage 6 Play is a parameter: a project saved stopped opens stopped.)
 - The master is a parameter in dB, -60 to +6 as in the other apps, and starts at -1.9 dB, the web's 0.8. The web only reaches 0 dB. It moves softly (15 ms, guide §6); the web's jumps.
 - The input bus exists already, for SAMPLING: it is never heard, nor in a bypass.
 
@@ -637,7 +637,7 @@ Done right after 2c, as the owner asked to go on without questions; these choice
 
 ## Stage 3b of the port: the panel, the top bar and the help (26 Dec 2026; branch `juce-port`)
 Plan approved by the owner on 26 Dec 2026.
-- **Parameters of the host** (thirteen, with the names and ids of the other apps where they have them): Master Volume, Speed, Reach, Bounce (Edges), Freeze, Plate Amount, Size, Ring and Damp, Pitch Range Min and Max, Pitch Grid, Scale.
+- **Parameters of the host** (thirteen, and Play since stage 6; with the names and ids of the other apps where they have them): Master Volume, Speed, Reach, Bounce (Edges), Freeze, Plate Amount, Size, Ring and Damp, Pitch Range Min and Max, Pitch Grid, Scale.
   What belongs to a pad is not one. Damp was missing in the plan shown to the owner; it is there because it is one more setting of the plate, in the web too. Reach goes even in ratio, also for the host. A pad's own settings: never a parameter each (32 pads).
   Guides, sand, background, pad animation and outline are not either: they are not heard.
 - **Files**: `ui/Card.*` (a card, its rows and their measures), `ui/CardStack.*` (order, bars, blue line, scroll), `ui/PanelCards.*` (the six cards), `ui/HelpOverlay.*`. From SpinDrum 53d59bd: the top bar, the help's window, full screen and the measures and texts
@@ -705,8 +705,10 @@ SHELL take MIDI and do nothing with it. In Clinamen no pad is triggered, so the 
 - **CC 120 and 123 are Stop** (guide), and touch no Mute. Then a note does not start Play.
 - **Known, told to the owner before**: a note changes the Mute, it does not set it, so a clip stopped half way in a DAW may sound the other way round the next time. And some hosts send CC 123 when they stop: Clinamen stays stopped until Play is pressed.
 - **Seen in the tests: in a VST3 the controllers are parameters.** VST3 has no CC, so JUCE gives the host one more parameter for each controller of each channel, 2080 of them, "MIDI CC 1|123" among them. A host that moved all the parameters of
-  the plugin would stop Clinamen, as our own `host_tests.cpp` did: now it leaves those out. In LV2 there is nothing of this. And from the host there is no way back: Play is not a parameter here (in Slicer, GrainBox, StockSynth and
-  SHELL it is; in Lauki and SpinDrum it is not). To be decided by the owner.
+  the plugin would stop Clinamen, as our own `host_tests.cpp` did: now it leaves those out. In LV2 there is nothing of this. And from the host there was no way back, hence the next one.
+- **Play is a parameter** (chosen by the owner, 26 Dec 2026), as in Slicer, GrainBox, StockSynth and SHELL (in Lauki and SpinDrum it is not), so a host can start Clinamen again and automate it. On from the start: a new Clinamen opens playing, as before.
+  It is saved with the project, as the other parameters, and as in those apps: what is saved stopped opens stopped, and in the standalone app what is closed stopped. A project of before has no Play, and plays. It is no setting: no session, New nor
+  reset to default touches it.
 
 How it is made:
 - **In the audio thread** (`ClinamenProcessor::processBlock`, `Engine::toggleMute`): in time, with the editor closed and when a host renders faster than real time. The block is cut at each message, and the note counts from the next 128 samples of the
@@ -716,6 +718,8 @@ How it is made:
 - **Solo is told apart from Mute** (`leftOut`): before, a pad left out by Solo was just muted for the engine, and a note would have brought it back. And each pad knows its number (`PadChange::number`).
 - **Pluck and Klang come back with a blow** when another circle is near (with Sync, on their next beat), and a Sample goes on where its playhead is: as with the Mute of the panel.
 - In a bypass the messages are thrown away, as in the other apps.
-- No learn, no other controllers: the host already moves the thirteen parameters.
+- **CC 123 and the parameter Play**: the audio thread changes only the value (`Model::stop`: an atomic, no listeners, no locks) and the sound stops there; the message thread then tells the host and the interface, as a gesture (`Model::tellStop`, from
+  `readEngine`, also with the editor closed). If the host has started it again meanwhile, nothing is told. A state asked for in between says stopped.
+- No learn, no other controllers: the host already moves the fourteen parameters.
 - Tests: `midi_tests.cpp`, `engine_tests.cpp`, and `host_tests.cpp` with the VST3 and the LV2.
 - Proposed to the guide session (26 Dec 2026): what a note does in an app where nothing is triggered, and the controllers that are parameters in a VST3.

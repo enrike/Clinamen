@@ -109,6 +109,7 @@ static PadChange orders (const PadItem& p)
 Model::Model (Engine& e, AudioProcessorValueTreeState& a) : control (e), status (e.status), apvts (a)
 {
     for (size_t i = 0; i < raw.size(); ++i) raw[i] = apvts.getRawParameterValue (PARAMS[i].id);
+    playParam = apvts.getParameter (PLAY);
     takeParams();
     formats.registerBasicFormats();
     store.snapshot = [this] { return toSessionJson(); };
@@ -159,7 +160,7 @@ EngineParams Model::engineParams() const noexcept
         return raw[i]->load (std::memory_order_relaxed);
     };
     EngineParams p;
-    p.playing = playing.load (relaxed);
+    p.playing = isPlaying();
     p.aspect = aspect.load (relaxed);
     p.centsStep = centsStep.load (relaxed);
     p.speed = get ("speed");
@@ -174,14 +175,9 @@ EngineParams Model::engineParams() const noexcept
     return p;
 }
 
-void Model::togglePlay()
+void Model::tellStop()
 {
-    seenPlaying = ! playing.load();
-    playing = seenPlaying;
-    if (seenPlaying)
-        for (auto& p : pads)
-            if (p.hasSound() && ! p.isStruck()) ++p.given;
-    notifySettings();
+    if (stopToTell.exchange (false) && ! isPlaying()) setParam (PLAY, 0.0f);      // the host may have started it again meanwhile
 }
 
 void Model::setParam (const char* id, float value)
@@ -198,7 +194,15 @@ void Model::moveParam (const char* id, float value)
     notifySettings();
 }
 
-void Model::takeParams() { for (size_t i = 0; i < raw.size(); ++i) seenParams[i] = raw[i]->load (std::memory_order_relaxed); }
+void Model::takeParams()
+{
+    for (size_t i = 0; i < raw.size(); ++i) seenParams[i] = raw[i]->load (std::memory_order_relaxed);
+    const bool started = isPlaying() && ! seenPlaying;
+    seenPlaying = isPlaying();
+    if (started)
+        for (auto& p : pads)
+            if (p.hasSound() && ! p.isStruck()) ++p.given;     // they flash, whoever starts them
+}
 
 void Model::setGuides (bool on)
 {
@@ -209,6 +213,7 @@ void Model::setGuides (bool on)
 
 bool Model::readEngine()
 {
+    tellStop();
     for (size_t i = 0; i < raw.size(); ++i)                    // the host, or a slider of the panel
         if (! exactlyEqual (seenParams[i], raw[i]->load (std::memory_order_relaxed))) { notifySettings(); break; }
     const auto blocks = status.blocks.load (std::memory_order_acquire);
@@ -216,7 +221,6 @@ bool Model::readEngine()
     const bool worked = blocks != seenBlocks;
     if (worked) { seenBlocks = blocks; seenAt = now; }
     engineRuns = now - seenAt < 500;
-    if (const bool on = isPlaying(); on != seenPlaying) { seenPlaying = on; notifySettings(); }      // stopped by MIDI
     bool changed = false, mutes = false;
     const auto take = [&changed] (auto& to, auto value)
     {
@@ -655,7 +659,7 @@ void Model::scrambleVectors()
 
 void Model::resetToDefault()
 {
-    for (const auto& d : PARAMS) if (String (d.id) != "masterVolume") setParam (d.id, d.def);
+    for (const auto& d : PARAMS) if (String (d.id) != "masterVolume" && String (d.id) != PLAY) setParam (d.id, d.def);
     background = Colours::white;
     clearImage();
     solo = false;

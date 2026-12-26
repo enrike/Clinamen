@@ -472,7 +472,7 @@ void sheet (const File& folder)
     std::unique_ptr<ClinamenProcessor> made = std::make_unique<ClinamenProcessor>();      // not on the stack: 150 KB each, and Windows gives 1 MB
     ClinamenProcessor& proc = *made;
     auto& m = proc.model;
-    m.playing = false;
+    m.setParam (PLAY, 0);
     m.sand = false;
     std::vector<int> all;
     for (auto& p : m.pads) all.push_back (p.id);

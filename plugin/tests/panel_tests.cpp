@@ -56,7 +56,7 @@ void parameters (Rig& r)
     r.check (exactlyEqual (e.speed, 1.0) && std::abs (e.reach - 200) < 1e-3 && exactlyEqual (e.pitchMin, -12.0) && exactlyEqual (e.pitchMax, 12.0) && e.grid == web.grid
              && e.scale == ixi::kDefaultScale && ! e.freeze && ! e.bounce && std::abs (e.plate.amount - 0.5) + std::abs (e.plate.size - 0.5) + std::abs (e.plate.ring - 0.5) + std::abs (e.plate.damp - 0.5) < 1e-6,
              "the settings start as the web's");
-    r.check (r.proc.getParameters().size() == NUM_PARAMS && NUM_PARAMS == 13, "thirteen parameters");
+    r.check (r.proc.getParameters().size() == NUM_PARAMS && NUM_PARAMS == 14, "fourteen parameters");
     auto* reach = r.proc.apvts.getParameter ("reach");
     r.check (std::abs (reach->convertFrom0to1 (0.5f) - 154.9f) < 0.1f && reach->getText (reach->convertTo0to1 (300), 20) == "300", "Reach goes even in ratio");
     r.check (r.proc.apvts.getParameter ("plateRing")->getText (0.5f, 20) == "0.80 s" && r.proc.apvts.getParameter ("plateSize")->getText (0.3f, 20) == "30%", "and the host reads the units of the panel");
@@ -489,7 +489,7 @@ static void pictures (const Check& check, const File& folder)
     Desk d (check);
     auto& panel = d.editor.getPanel();
     auto& m = d.model;
-    m.playing = false;
+    m.setParam (PLAY, 0);
     d.editor.setSize (1280, 1100 + 44);
     const auto save = [&] (const String& name)
     {
@@ -516,7 +516,7 @@ static void pictures (const Check& check, const File& folder)
     }
     // the whole window, with something of everything
     d.editor.setSize (1280, 990);
-    m.playing = true;
+    m.setParam (PLAY, 1);
     std::vector<int> all;
     for (auto& p : m.pads) all.push_back (p.id);
     int k = 0;

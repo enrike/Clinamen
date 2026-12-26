@@ -103,7 +103,7 @@ void opening (const Check& check)
 {
     App app;
     auto& m = app.model;
-    m.playing = true;
+    m.setParam (PLAY, 1);
     app.run (20);
     const var session = m.toSessionJson();
     m.setSolo (true);
@@ -112,7 +112,7 @@ void opening (const Check& check)
     check (m.applySessionJson (session, {}) && app.told.replaced == 1, "the field hears that other pads come");
     check (m.pads.front().id == 1 && m.selectedIds().empty() && m.primary() == nullptr && ! m.solo && m.pads.front().given == before, "opened: the colours begin again, none selected, no Solo");
     check (m.isPlaying() && app.run (40) > 0.001f, "it does not stop Play, and it sounds");
-    m.playing = false;
+    m.setParam (PLAY, 0);
     m.applySessionJson (session, {});
     check (! m.isPlaying(), "nor start it");
 
@@ -126,7 +126,7 @@ void opening (const Check& check)
         inside = inside && p.hx >= 0 && p.hx <= 1 && p.hy >= 0 && p.hy <= 1 && p.x >= 0 && p.x <= 1 && std::isfinite (p.ha) && p.hm <= HANDLE_MAX && p.volDb <= 6 && p.synth.note <= 84
                         && p.synth.partials >= 2 && p.t1 - p.t0 >= 0.0099 && p.t1 <= 1 && (p.sx < -0.5 || p.sx > 0.5);
     check (inside && m.param ("pitchMax") > m.param ("pitchMin") && m.param ("reach") <= 600 && m.background == Colours::white && ! m.hasImage(), "and everything is in its limits");
-    m.playing = true;
+    m.setParam (PLAY, 1);
     const float peak = app.run (60);
     check (std::isfinite (peak) && peak < 1.0f, "and the engine goes on");
     check (! m.applySessionJson (var ("text"), {}) && m.pads.size() == 4, "something else is refused");
@@ -166,7 +166,7 @@ void lists (const Check& check)
     picture->setProperty ("name", "mine.png");
     picture->setProperty ("path", "/nowhere/mine.png");
     m.setImage (var (picture.release()), {});
-    m.playing = true;
+    m.setParam (PLAY, 1);
     const auto said = m.selectSession (app.preset ("2 Rhythm"));
     check (said == String::fromUTF8 ("Preset \"2 Rhythm\" loaded \xc2\xb7 7 pads.") && ! store.messageIsError, "a preset says its name: " + said);
     check (m.pads[1].sampleId == sound && region (m, 1) == std::pair (0.25, 0.5) && m.imageName() == "mine.png", "the samples, their regions and the image of the user stay");
@@ -222,7 +222,7 @@ void states (const Check& check)
 {
     App app;
     auto& m = app.model;
-    m.playing = true;
+    m.setParam (PLAY, 1);
     m.scrambleVectors();
     m.setParam ("bounce", 1);
     m.setParam ("speed", 3);

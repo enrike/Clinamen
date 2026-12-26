@@ -139,7 +139,9 @@ void ClinamenProcessor::writeState (MemoryBlock& destData)
         root.setProperty ("width", editorSize.x, nullptr);
         root.setProperty ("height", editorSize.y, nullptr);
     }
-    root.appendChild (apvts.copyState(), nullptr);
+    auto params = apvts.copyState();
+    params.getChildWithProperty ("id", clinamen::PLAY).setProperty ("value", model.isPlaying() ? 1.0f : 0.0f, nullptr);      // stopped by MIDI: not told yet
+    root.appendChild (params, nullptr);
     root.appendChild (model.toValueTree(), nullptr);
     auto xml = root.createXml();
     if (xml == nullptr) return;
@@ -161,6 +163,7 @@ void ClinamenProcessor::readState (const void* data, int sizeInBytes)
     auto root = ValueTree::fromXml (*xml);
     if (! root.hasType ("CLINAMENSTATE")) return;
     auto params = root.getChildWithName (apvts.state.getType());
+    model.tellStop();                                         // or a state that plays would seem to be the same as the one before
     if (params.isValid()) apvts.replaceState (params);
     if (getActiveEditor() == nullptr)                         // an open window keeps its size, and so the shape of its field
     {
