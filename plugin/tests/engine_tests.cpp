@@ -534,6 +534,101 @@ int main (int argc, char** argv)
         check (rms (o.l, from, o.l.size()) > 0.02, "which goes on sounding");
     }
     {
+        // MIDI notes: they turn the Mute of a pad on and off by its number, in the audio thread
+        const auto tone = sine (48000, 100, 48000 * 6);
+        PadChange f;
+        f.number = 1;
+        OnePad one (sr, tone, f);
+        PadChange second;
+        second.number = 2;
+        one.set (1, second);
+        auto& e = one.e;
+        Out o;
+        const auto next = [&] { const size_t from = o.l.size(); render (e, o, sec / 2, { 512 }, on); return from; };
+        const auto after = [&] { return rms (o.l, o.l.size() - (size_t) sec / 8, o.l.size()); };
+        next();
+        const double steady = maxStep (o.l, (size_t) sec / 4, o.l.size());
+        e.toggleMute (1);
+        size_t from = next();
+        check (after() <= 0 && e.status.pads[0].muted && ! e.status.pads[1].muted && maxStep (o.l, from - 1, o.l.size()) < steady * 1.1, "a note: its pad is muted, without a click, and the interface can see it");
+        e.toggleMute (1);
+        from = next();
+        check (after() > 0.05 && ! e.status.pads[0].muted && maxStep (o.l, from - 1, o.l.size()) < steady * 1.1, "the same note again: it is back, without a click");
+        for (const int number : { 0, -1, 3, 33, 92 }) e.toggleMute (number);
+        next();
+        check (after() > 0.05 && ! e.status.pads[0].muted && ! e.status.pads[1].muted, "a note that is no pad's changes nothing");
+        PadChange out, in, moved;
+        out.leftOut = true;
+        in.leftOut = false;
+        one.set (0, out);
+        next();
+        const bool silent = after() <= 0 && ! e.status.pads[0].muted;
+        e.toggleMute (1);
+        next();
+        e.toggleMute (1);
+        next();
+        check (silent && after() <= 0, "left out by Solo it is silent, whatever its Mute");
+        e.toggleMute (1);
+        one.set (0, in);
+        next();
+        check (after() <= 0 && e.status.pads[0].muted, "and then it is as the notes left it");
+        e.toggleMute (1);
+        moved.number = 2;
+        one.set (0, moved);
+        moved.number = 1;
+        one.set (1, moved);
+        next();
+        e.toggleMute (2);
+        next();
+        check (after() <= 0 && e.status.pads[0].muted && ! e.status.pads[1].muted, "another number, another note");
+        e.toggleMute (2);
+        next();
+        PadChange gone, fresh = f;
+        gone.active = false;
+        fresh.active = true;
+        fresh.sample = 1;
+        fresh.number = 2;
+        fresh.muted = false;
+        one.set (0, gone);
+        one.set (0, fresh);
+        render (e, o, 128, { 128 }, on);
+        const bool waits = e.pad (0).next.has_value();
+        e.toggleMute (2);
+        next();
+        check (waits && after() <= 0 && e.pad (0).muted && e.status.pads[0].muted, "a pad that waits for its slot is muted too");
+    }
+    {
+        // the notes come at their sample, not at the block's: the same output whatever the blocks are
+        const auto run = [&] (const std::vector<int>& sizes)
+        {
+            Engine e;
+            e.prepare (sr);
+            addSources (e, 10);
+            for (int k = 0; k < 10; ++k) { Command c; c.index = k; c.pad.number = k + 1; e.push (c); }
+            Out o;
+            for (int n = 0; n < 60; ++n) { render (e, o, 777, sizes, on); e.toggleMute (1 + n * 7 % 10); }
+            return o;
+        };
+        const auto a = run ({ 128 }), b = run ({ 1 }), c = run ({ 37, 512, 64, 1023 });
+        check (a.l == b.l && a.r == b.r && a.l == c.l && a.r == c.r && rms (a.l, 0, a.l.size()) > 0.001, "notes with blocks of 1, 128 and odd sizes: the same samples");
+    }
+    for (const auto src : { Source::Pluck, Source::Klang })
+    {
+        PadChange f;
+        f.src = src;
+        f.number = 1;
+        f.rate = f.blows = 0.0;                                  // once per meeting, and the circles are together: one blow, and silence
+        OnePad one (sr, drone, f);
+        Out o;
+        render (one.e, o, sec * 4, { 512 }, on);
+        one.e.toggleMute (1);
+        render (one.e, o, sec / 4, { 512 }, on);
+        const auto before = one.e.status.pads[0].starts.load();
+        one.e.toggleMute (1);
+        render (one.e, o, 1024, { 512 }, on);
+        check (one.e.status.pads[0].starts == before + 1, std::string (src == Source::Pluck ? "Pluck" : "Klang") + " comes back with a blow");
+    }
+    {
         // the two threads of the app: orders, samples in and out and the state read, while the audio runs (for scripts/tsan-build.sh too)
         Engine e;
         EngineControl control (e);
@@ -548,6 +643,7 @@ int main (int argc, char** argv)
             {
                 with.plate.amount = blocks % 200 < 150 ? 0.6 : 0.0;             // the plate comes and goes
                 e.process (l, r, 512, with);
+                e.toggleMute (1 + blocks % MAX_PADS);
                 for (const float v : l) if (! (std::abs (v) < 0.9f)) ++bad;      // a NaN too
                 ++blocks;
             }
@@ -570,6 +666,7 @@ int main (int argc, char** argv)
             f.reverse = n % 3 == 0;
             f.src = (Source) (n % NUM_SOURCES);
             f.rate = f.blows = 9.0;
+            f.number = 1 + n % MAX_PADS;
             control.setPad (n % MAX_PADS, f);
             if (n % 40 == 0)
                 if (const int id = control.addSample (flat()); id != 0) { auto& old = ids[(size_t) (n / 40) % 4]; control.removeSample (old); old = id; }

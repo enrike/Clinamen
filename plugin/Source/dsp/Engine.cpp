@@ -80,6 +80,7 @@ void Engine::publish() noexcept
         const auto& pd = pads[(size_t) k];
         auto& s = status.pads[(size_t) k];
         s.active.store (pd.active || pd.next, relaxed);
+        s.muted.store (pd.next ? pd.next->muted.value_or (pd.muted) : pd.muted, relaxed);
         if (pd.next)                                    // a new pad that waits for its slot: already where it will be, silent
         {
             s.x.store ((float) pd.next->x.value_or (pd.x), relaxed);
@@ -227,6 +228,20 @@ void Engine::setPad (int slot, const PadChange& f) noexcept
     if (f.reverse) pd.env = 0;                                                  // softly again after a turn
 }
 
+void Engine::toggleMute (int number) noexcept
+{
+    if (number < 1) return;
+    for (Command c; commands.pop (c);) handle (c);                              // what the message thread sent before the note comes before it
+    for (auto& pd : pads)
+    {
+        const bool waits = pd.next.has_value();                                 // a new pad, until the one before has faded out of its slot
+        if (waits ? pd.next->number != number : ! pd.active || pd.number != number) continue;
+        if (waits) pd.next->muted = ! pd.next->muted.value_or (pd.muted);
+        else pd.muted = ! pd.muted;
+        return;
+    }
+}
+
 /** Another source or sample, the other way round, or a region that leaves the playhead out: the wave would jump. */
 bool Engine::cuts (const Pad& pd, const PadChange& f) const noexcept
 {
@@ -325,7 +340,7 @@ void Engine::move (double dt) noexcept
             if (&o != &h && o.active)
                 d = std::max (d, (reach - std::hypot ((h.x - o.x) * W, (h.y - o.y) * H)) * grown (std::min (h.born, o.born)));
         h.d = d;
-        h.prox = h.muted ? 0 : d / reach;                    // no circle, no sound
+        h.prox = h.silenced() ? 0 : d / reach;               // no circle, no sound
     }
 }
 
@@ -381,7 +396,7 @@ void Engine::synthPad (int slot) noexcept
 {
     auto& pd = pads[(size_t) slot];
     const bool struck = pd.src >= Source::Pluck, on = p.playing && pd.active;
-    const double prox = on ? pd.prox : 0.0, target = ! struck ? prox : on && ! pd.muted ? 1.0 : 0.0;
+    const double prox = on ? pd.prox : 0.0, target = ! struck ? prox : on && ! pd.silenced() ? 1.0 : 0.0;
     if (same (target, 0.0) && pd.pg < 1e-5)
     {
         pd.pg = pd.level = 0;

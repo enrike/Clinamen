@@ -69,7 +69,8 @@ struct Pad
     double tx = 0.0, ty = 0.0;
     int sample = 0;
     double t0 = 0.0, t1 = 1.0;
-    bool reverse = false, loopXfade = false, muted = false;
+    bool reverse = false, loopXfade = false, muted = false, leftOut = false;
+    int number = 0;                                    // 0: no MIDI note is its own
     double vol = 0.85, detune = 0.0;
     Source src = Source::Sample;
     double note = 57.0, tone = 0.15, glide = 0.35;
@@ -90,6 +91,8 @@ struct Pad
     bool dying = false;                                // removed, fading out: its slot is not free yet
     std::optional<PadChange> next;                     // the new pad that waits for the slot of a dying one
     std::optional<PadChange> hold;                     // a change that would cut the sound: it waits until this has faded out
+
+    bool silenced() const noexcept { return muted || leftOut; }
 };
 
 /** What the interface sees, written by the audio thread after every process() (the web's snapshot). */
@@ -98,6 +101,7 @@ struct Status
     struct Pad
     {
         std::atomic<bool> active { false };
+        std::atomic<bool> muted { false };             // a MIDI note changes it here, and the interface follows
         std::atomic<float> x { 0.5f }, y { 0.5f };     // where the circle is now
         std::atomic<float> d { 0.0f };                 // its diameter, units
         std::atomic<float> level { 0.0f };             // 0..1, as heard now
@@ -128,6 +132,8 @@ public:
     /** The limiter needs to see 3 ms ahead: the output is that late. To be told to the host. */
     static int latency (double sampleRate) { return Limiter::latency (sampleRate); }
     void process (float* outL, float* outR, int n, const EngineParams&) noexcept;
+    /** Audio thread, between two process(): a MIDI note. The pad with that number is muted, or not any more, from the next QUANTUM on. */
+    void toggleMute (int number) noexcept;
 
     /** From the message thread. False when the queue is full: nothing is sent. */
     bool push (const Command& c) noexcept { return commands.push (c); }
