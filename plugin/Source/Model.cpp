@@ -907,6 +907,7 @@ void Model::loadFiles (const Array<File>& audio, LoadFor what)
             const std::unique_ptr<AudioFormatReader> reader (fmt->createReaderFor (f));
             if (reader == nullptr || reader->lengthInSamples < 2 || reader->sampleRate <= 0 || reader->numChannels == 0) { problems->unread.add (f.getFileName()); continue; }
             if ((double) reader->lengthInSamples > MAX_SAMPLE_MINUTES * 60.0 * reader->sampleRate) { problems->tooLong.add (f.getFileName()); continue; }
+            if (reader->lengthInSamples > std::numeric_limits<int>::max()) { problems->noMemory.add (f.getFileName()); continue; }      // a header can claim any rate, and so any length
             Loaded l;
             l.name = f.getFileName();
             l.path = f.getFullPathName();
@@ -926,8 +927,8 @@ void Model::loadFiles (const Array<File>& audio, LoadFor what)
                     for (int c = 0; c < channels; ++c)         // mono, as the web
                         FloatVectorOperations::addWithMultiply (l.data.data.data() + pos, piece.getReadPointer (c), 1.0f / (float) channels, n);
                 }
-                // a file with samples that are not numbers would silence everything
-                for (auto& v : l.data.data) if (! std::isfinite (v)) v = 0;
+                // a damaged file with samples that are not numbers, or far beyond any sound, would silence everything
+                for (auto& v : l.data.data) v = std::isfinite (v) ? jlimit (-1000.0f, 1000.0f, v) : 0.0f;
                 l.peaks = peaksOf (l.data.data);
             }
             catch (const std::bad_alloc&) { problems->noMemory.add (f.getFileName()); continue; }
