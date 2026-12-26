@@ -19,8 +19,8 @@ Branch `juce-port`, from `main` (02e9913). The instructions are `docs/port-promp
 | 3b The panel, the top bar, the help and the cards that move and fold | done and pushed on 26 Dec 2026; the owner tried the Linux build of 5d3f785 ("todo bien"). The same as the web's |
 | 4 Sessions, presets and the plugin's whole state | done and pushed on 26 Dec 2026; the owner tried the Linux build ("todo ok"). It opens the web's sessions, the old ones too, and the web opens its |
 | 5 SAMPLING, Rec WAV, the background image | done and pushed on 26 Dec 2026, without building on GitHub (owner): **not tried by the owner yet** |
-| 6 MIDI | **next**, medium effort: first decide with the owner what it does |
-| 7 Final review | later (`docs/port-prompt.md`) |
+| 6 MIDI | done on 26 Dec 2026, in local commits: **not pushed, not tried by the owner yet**. A note turns the Mute of its pad on or off (36 = pad 1); CC 120/123 are Stop |
+| 7 Final review | **next**, high effort (`docs/port-prompt.md`; "For 7", below) |
 
 - **Seen by hand in 3b** (the real Standalone, with a pretended mouse and keyboard on Linux): moving and folding cards, Esc, the help, full screen, F after a click on the panel.
 - **Tests**: `clinamen_engine_tests <rate>`, `clinamen_plugin_tests`, `clinamen_host_tests` (VST3 and LV2), pluginval 5 (VST3): all pass on Linux. ASan + UBSan: the three of them. TSan: the engine with two threads, and the plugin tests, without reports.
@@ -33,11 +33,15 @@ Branch `juce-port`, from `main` (02e9913). The instructions are `docs/port-promp
 - **Sessions**: `ModelSessions.cpp`, and the last section of DECISIONS. `node plugin/tests/web/make-sessions.js` makes the sessions of the web that the tests open, and also opens in the web the ones that `clinamen_plugin_tests <folder>` saves.
 - **Seen by hand in 5** (the real Standalone on Linux, without a sound card: a null device that goes much faster than real time): R starts, the minute ends it, the file is in Music/Clinamen/recordings and in the library.
 - **Stage 5**: `SampleRecorder.*`, `WavFile.h`, `SamplingCard` and the image row in `ui/PanelCards.*`, Rec WAV in `ui/TopBar.*` and `PluginProcessor`; the why, in the last section of DECISIONS. `media_tests.cpp` tests all of it.
-- **For 6**, what there is:
-  - Nothing of MIDI is written nor decided: what notes and controllers do is the owner's to say (`docs/port-prompt.md`). See first what the guide and the other apps do.
-  - `CMakeLists.txt` and `acceptsMidi` say if the plugin takes MIDI; a host remembers it, so it is better before the first release.
-  - The engine takes orders through `EngineControl`, from the message thread. MIDI comes in the audio thread: it needs its own way in, without locks.
-- **Still not decided** (ask first): the plugin's code (`Clnm`, provisional), a global Detune, changes in "reset to default", chords in Note.
+- **Stage 6**: `ClinamenProcessor::processBlock` reads the messages, `Engine::toggleMute` does the work in the audio thread and `Model::readEngine` brings the Mute back to the interface; the why, in the last section of DECISIONS. `midi_tests.cpp` tests it.
+  Not tried: a real keyboard, nor a clip in a DAW.
+- **For 7**, what there is:
+  - The table of `docs/port-prompt.md`: ASan, UBSan, TSan, pluginval, Windows and macOS. Windows and macOS have never been built: they need a push and a manual full build on GitHub (guide §7), that is, the owner's yes.
+  - **The limiter, to be decided by the owner**: the guide has a common one (`templates/source/Limiter.h`, §6, row 30 of its SYNC.md: 0 dBFS, with a switch in SETTINGS). Clinamen has its own, from which that one comes: -1 dBFS, always on. `check-guide.sh`
+    says that `dsp/Limiter.h` differs: it is this.
+  - What waits for the owner to try or to hear: "Waiting for the owner", below, and stages 5 and 6.
+  - Before a public version: the plugin's code, the trademark check, a release (guide §8: a full build of the branch before the tag).
+- **Still not decided** (ask first): whether **Play is a parameter** of the plugin, as in Slicer, GrainBox, StockSynth and SHELL, so that a host can start it again after a CC 123 (DECISIONS, last section); the plugin's code (`Clnm`, provisional), a global Detune, changes in "reset to default", chords in Note.
 
 ## The web prototype, closed (26 Dec 2026)
 **`web/` is closed** (owner, 26 Dec 2026), at 213b879: next is the port, in a new session that starts from `docs/port-prompt.md`.
@@ -99,6 +103,7 @@ Branch `juce-port`, from `main` (02e9913). The instructions are `docs/port-promp
 ## Waiting for the owner
 1. To hear the port, when there is a build to download (the next "sube"): Play and Stop, the eight pads that move, with the six sources, whether anything clicks. 2. Whether the app opens playing (as the others, as it is now) or stopped (as the web). 3. The last sample of a loop (DECISIONS, last section).
 4. Before the first public version: a trademark check of the name, and the code of the plugin.
+5. To try stages 5 (background image, SAMPLING, Rec WAV) and 6 (a MIDI keyboard: from note 36, C2 in many of them, each key mutes a pad or brings it back).
 
 ## Next: the port to C++/JUCE (plan of the owner, through the guide session, 25 Dec 2026)
 - The questions by ear are closed (25 Dec 2026).
@@ -119,9 +124,6 @@ Branch `juce-port`, from `main` (02e9913). The instructions are `docs/port-promp
 - The anchor, set aside by the owner (25 Dec 2026): the circle orbits its square instead of crossing the whole field. Do not bring it up again; see DECISIONS.
 - Klang pads that swap timbre when their circles meet, as FishTank's figures do.
 - A few loose grains all over the field, so that the colour map of the plate always shows whole.
-
-## Not started
-- MIDI.
 
 ## For the port: the sand
 Not measured in JUCE. Keep it as pixels: write a `juce::Image` and draw it once with `lowResamplingQuality`, never a shape per grain. Keep the image at

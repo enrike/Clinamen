@@ -10,7 +10,7 @@ The clinamen is the small swerve that, for Lucretius, makes the atoms meet. The 
 ([Lauki](https://github.com/enrike/Lauki), [Slicer](https://github.com/enrike/slicer), [SpinDrum](https://github.com/enrike/spindrum)).
 
 > **This is a prototype**, one web page that runs in the browser. It is being turned into a native app in C++ / [JUCE](https://juce.com), like the other ixi audio
-> apps: standalone and as a VST3, LV2 and AU plugin, for Windows, macOS and Linux (`plugin/`: it has all that this page tells; MIDI is missing). Until then it can still change a lot.
+> apps: standalone and as a VST3, LV2 and AU plugin, for Windows, macOS and Linux (`plugin/`: it has all that this page tells, and MIDI). Until then it can still change a lot.
 
 ## Try it
 
@@ -33,6 +33,7 @@ listen. Nothing else is needed, not even a connection. It is tested in Chromium;
   moves the pitch of any pad at random, up to a semitone, also away from the notes of a scale.
 - **One pad, several or all.** The cards of the panel act on the selected pads, or on all of them when none is selected; their label says which.
   *Solo* lets you hear only the selected pads while the other circles go on.
+- **MIDI** (only in the JUCE version). Each note mutes its pad or brings it back: note 36 is pad 1, 37 pad 2, up to 67, pad 32. CC 120/123 stop everything.
 - **Pitch Grid.** Off, Cents, Scale or Harmonic, as in Slicer and Lauki: what the pitch of every circle is rounded to as it moves.
 - **Background image.** Put a picture of yours behind the field and play over it: a score, a graphic score, a map, a photo... Load it in SETTINGS or drop it on
   the window; *Amount* mixes it with the background colour. It is only to be seen: it does not change the sound.

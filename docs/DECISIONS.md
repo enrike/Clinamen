@@ -88,7 +88,7 @@ Where it differs from the pads version below; not merged, `pads` keeps pitch and
   Sessions schema 2 (`mode: "pads"`): samples by name, pads with position, handle (`ha` radians, `hm` units),
   circle position and direction, volDb, reverse, muted, locked, trim; missing samples link by name.
 - Six built-in loopable sounds (drone, plucks, wind, bells, pulse, glass) on 8 pads in a cluster.
-- Not done: MIDI (nothing to trigger; could map notes to mute/unmute later), per-pad loop crossfade length.
+- Not done: MIDI (nothing to trigger; could map notes to mute/unmute later: so it was done in the JUCE version, last section), per-pad loop crossfade length.
 
 ## Brought in line with the guide (Dec 2026, branch `guide-sync`)
 - Top bar: the ixi logo (20 px) is the only link to the site; Play blue / Stop green with icons (78 px); Hide Panel
@@ -695,3 +695,26 @@ Plan approved by the owner on 26 Dec 2026.
 - **The settings of SAMPLING are the plugin's, not of the sessions** (they belong to the computer, not to the piece). "reset to default" leaves them as they are.
 - **If Clinamen is closed while sampling**, the file stays in the folder, but it does not come to the library.
 - **Rec WAV**: no dialog, `clinamen_YYYY_MM_DD_HH_MM_SS.wav`, 24-bit stereo, after the limiter and Master Volume; a mono output goes to both channels.
+
+## Stage 6 of the port: MIDI (owner, 26 Dec 2026; branch `juce-port`)
+What the others do: the guide says note 36 = the first pad, and upward, and CC 120/123 = stop all. Only Lauki has it (a note is a press on the pad: it starts or stops a loop); Slicer, SpinDrum, GrainBox, StockSynth and
+SHELL take MIDI and do nothing with it. In Clinamen no pad is triggered, so the owner chose, from three:
+- **A note turns the Mute of its pad on or off** (chosen by the owner): 36 is pad 1, 67 is pad 32, on any channel. It is what a press does to a loop in Lauki, and the circles go on deciding the volume. The velocity and the end of the note do not
+  count, and a note with no pad does nothing. The number is the one drawn beside the pad: when a pad is removed, the ones after it move one note down.
+- Not chosen: a note that is held plays its pad with its velocity (it breaks "how close is the volume"); notes that change the pitch, for chords (it meets the idea of Note, not decided).
+- **CC 120 and 123 are Stop** (guide), and touch no Mute. Then a note does not start Play.
+- **Known, told to the owner before**: a note changes the Mute, it does not set it, so a clip stopped half way in a DAW may sound the other way round the next time. And some hosts send CC 123 when they stop: Clinamen stays stopped until Play is pressed.
+- **Seen in the tests: in a VST3 the controllers are parameters.** VST3 has no CC, so JUCE gives the host one more parameter for each controller of each channel, 2080 of them, "MIDI CC 1|123" among them. A host that moved all the parameters of
+  the plugin would stop Clinamen, as our own `host_tests.cpp` did: now it leaves those out. In LV2 there is nothing of this. And from the host there is no way back: Play is not a parameter here (in Slicer, GrainBox, StockSynth and
+  SHELL it is; in Lauki and SpinDrum it is not). To be decided by the owner.
+
+How it is made:
+- **In the audio thread** (`ClinamenProcessor::processBlock`, `Engine::toggleMute`): in time, with the editor closed and when a host renders faster than real time. The block is cut at each message, and the note counts from the next 128 samples of the
+  engine (at most 3 ms): the same output with any block size of the host. No locks and no allocations.
+- **Mute now has two owners, the hand and the notes.** The engine has the last word: it publishes the Mute of each pad (`Status`) and the interface takes it when the engine has already had every order of its own (`EngineControl::mark`, as with the
+  places of the circles). There is no queue of notes to get full or to lose one. If the hand and a note come at once, the later one counts. A session or a state asked for just after a note has it (`Model::now`).
+- **Solo is told apart from Mute** (`leftOut`): before, a pad left out by Solo was just muted for the engine, and a note would have brought it back. And each pad knows its number (`PadChange::number`).
+- **Pluck and Klang come back with a blow** when another circle is near (with Sync, on their next beat), and a Sample goes on where its playhead is: as with the Mute of the panel.
+- In a bypass the messages are thrown away, as in the other apps.
+- No learn, no other controllers: the host already moves the thirteen parameters.
+- Tests: `midi_tests.cpp`, `engine_tests.cpp`, and `host_tests.cpp` with the VST3 and the LV2.
