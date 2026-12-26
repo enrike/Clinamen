@@ -162,7 +162,6 @@ EngineParams Model::engineParams() const noexcept
     EngineParams p;
     p.playing = isPlaying();
     p.aspect = aspect.load (relaxed);
-    p.centsStep = centsStep.load (relaxed);
     p.speed = get ("speed");
     p.reach = get ("reach");
     p.freeze = get ("freeze") >= 0.5;
@@ -170,6 +169,7 @@ EngineParams Model::engineParams() const noexcept
     p.plate = { get ("plate"), get ("plateSize"), get ("plateRing"), get ("plateDamp") };
     p.pitchMin = get ("pitchMin");
     p.pitchMax = std::max (get ("pitchMax"), p.pitchMin + 1);  // a host can cross them
+    p.centsStep = centsStep (fieldHeight.load (relaxed), p.pitchMin, p.pitchMax);
     p.grid = ixi::pitchGridFromIndex ((int) std::lround (get ("pitchGrid")));
     p.scale = ixi::clampScale ((int) std::lround (get ("scale")));
     return p;

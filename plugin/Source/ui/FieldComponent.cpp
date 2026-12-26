@@ -49,7 +49,7 @@ void FieldComponent::resized()
 {
     if (getWidth() <= 0 || getHeight() <= 0) return;
     model.aspect = (double) getWidth() / getHeight();
-    model.centsStep = rulerStep (model.engineParams(), (float) getHeight());
+    model.fieldHeight = getHeight();
     dirty = true;
 }
 

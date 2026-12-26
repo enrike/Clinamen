@@ -149,8 +149,8 @@ public:
     // ---- what the audio thread reads ----
     /** The shape of the field, which gives the distances. The last one stays with the editor closed, as in the web. */
     std::atomic<double> aspect { 959.0 / 946.0 };             // the one of the window that opens first
-    /** The ruler's tick, 10 cents or 50 in a low field: what Cents rounds to. */
-    std::atomic<double> centsStep { 10.0 };
+    /** In pixels: the ruler's tick, which Cents rounds to, depends on it. It stays too. */
+    std::atomic<double> fieldHeight { 946.0 };
     /** All but the master volume. From any thread. */
     EngineParams engineParams() const noexcept;
 

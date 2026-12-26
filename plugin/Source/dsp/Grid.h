@@ -19,6 +19,9 @@ inline double pitchAt (ixi::PitchGrid grid, int scale, double st, double lo, dou
     return ixi::quantisePitch (grid, scale, st, lo, hi);
 }
 
+/** The ruler's tick, and what Cents rounds to: 10 cents, or 50 when they would be too close (`pitchStepCents` in the web). height: of the field, in pixels. */
+inline double centsStep (double height, double lo, double hi) noexcept { return height / std::max (1.0, hi - lo) / 10 >= 2 ? 10.0 : 50.0; }
+
 /** The line of the grid (Scale or Harmonic) next to st: the highest one not above it (dir -1) or the lowest one not below it (dir 1), if there is one. */
 inline std::optional<double> gridLine (ixi::PitchGrid grid, int scale, double st, double lo, double hi, int dir) noexcept
 {

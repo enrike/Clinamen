@@ -7,11 +7,6 @@ namespace clinamen
 using namespace juce;
 using namespace ixi::ui;
 
-double rulerStep (const EngineParams& p, float height)
-{
-    return height / std::max (1.0, p.pitchMax - p.pitchMin) / 10 >= 2 ? 10.0 : 50.0;
-}
-
 static String signedInt (int v) { return (v > 0 ? "+" : "") + String (v); }
 
 static void label (Graphics& g, const String& t, float x, float y, Justification j, const Font& f)       // y: its middle

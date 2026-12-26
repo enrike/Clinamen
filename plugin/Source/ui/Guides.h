@@ -8,8 +8,6 @@
 namespace clinamen
 {
 
-/** The ruler's tick: 10 cents, or 50 in a low field. */
-double rulerStep (const EngineParams&, float height);
 /** Ink for a light or a dark field. */
 void paintGuides (juce::Graphics&, float width, float height, const EngineParams&, bool dark);
 

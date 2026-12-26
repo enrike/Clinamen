@@ -134,6 +134,7 @@ void ClinamenProcessor::writeState (MemoryBlock& destData)
     ValueTree root ("CLINAMENSTATE");
     root.setProperty ("version", 1, nullptr);
     root.setProperty ("aspect", model.aspect.load(), nullptr);
+    root.setProperty ("fieldHeight", model.fieldHeight.load(), nullptr);
     if (! editorSize.isOrigin())
     {
         root.setProperty ("width", editorSize.x, nullptr);
@@ -170,6 +171,8 @@ void ClinamenProcessor::readState (const void* data, int sizeInBytes)
         editorSize = { (int) root.getProperty ("width", 0), (int) root.getProperty ("height", 0) };
         const double aspect = root.getProperty ("aspect", 0.0);
         if (aspect > 0.1 && aspect < 10) model.aspect = aspect;
+        const double tall = root.getProperty ("fieldHeight", 0.0);
+        if (tall > 10 && tall < 1e5) model.fieldHeight = tall;
     }
     auto m = root.getChildWithName ("MODEL");
     if (m.isValid()) model.fromValueTree (m, root.getChildWithName ("LIST"));
