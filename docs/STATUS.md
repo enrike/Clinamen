@@ -19,7 +19,7 @@ Branch `juce-port`, from `main` (02e9913). The instructions are `docs/port-promp
 | 3b The panel, the top bar, the help and the cards that move and fold | done and pushed on 26 Dec 2026; the owner tried the Linux build of 5d3f785 ("todo bien"). The same as the web's |
 | 4 Sessions, presets and the plugin's whole state | done and pushed on 26 Dec 2026; the owner tried the Linux build ("todo ok"). It opens the web's sessions, the old ones too, and the web opens its |
 | 5 SAMPLING, Rec WAV, the background image | done and pushed on 26 Dec 2026, without building on GitHub (owner): **not tried by the owner yet** |
-| 6 MIDI | done on 26 Dec 2026, in local commits: **not pushed, not tried by the owner yet**. A note turns the Mute of its pad on or off (36 = pad 1); CC 120/123 are Stop |
+| 6 MIDI | done and pushed on 26 Dec 2026, with a Linux build on GitHub: **not tried by the owner yet**. A note turns the Mute of its pad on or off (36 = pad 1); CC 120/123 are Stop; Play is a parameter |
 | 7 Final review | **next**, high effort (`docs/port-prompt.md`; "For 7", below) |
 
 - **Seen by hand in 3b** (the real Standalone, with a pretended mouse and keyboard on Linux): moving and folding cards, Esc, the help, full screen, F after a click on the panel.
