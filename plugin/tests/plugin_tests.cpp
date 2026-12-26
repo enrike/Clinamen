@@ -204,7 +204,8 @@ struct Runner : private Timer
                 }
                 {
                     auto& e = proc->engine;
-                    check (std::abs (proc->model.aspect.load() - 960.0 / (990 - 44)) < 1e-9, "the engine knows the shape of the field");
+                    const auto& f = editor->getField();          // a small screen, as GitHub's on Windows, makes the window lower than what was asked for
+                    check (f.getWidth() > 300 && f.getHeight() > 300 && std::abs (proc->model.aspect.load() - (double) f.getWidth() / f.getHeight()) < 1e-9, "the engine knows the shape of the field");
                     const float x = e.status.pads[0].x;
                     render (*proc, 100);
                     check (approximatelyEqual (x, e.status.pads[0].x.load()) && e.status.pads[7].active, "it starts with eight circles, and they are still");
