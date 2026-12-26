@@ -18,8 +18,8 @@ Branch `juce-port`, from `main` (02e9913). The instructions are `docs/port-promp
 | 3a The field: pads, circles, arrows, sand, mouse and menu | done and pushed on 26 Dec 2026; the owner tried the Linux build ("todo ok"). Drawn as the web's |
 | 3b The panel, the top bar, the help and the cards that move and fold | done and pushed on 26 Dec 2026; the owner tried the Linux build of 5d3f785 ("todo bien"). The same as the web's |
 | 4 Sessions, presets and the plugin's whole state | done and pushed on 26 Dec 2026; the owner tried the Linux build ("todo ok"). It opens the web's sessions, the old ones too, and the web opens its |
-| 5 SAMPLING, Rec WAV, the background image | done and pushed on 26 Dec 2026, without building on GitHub (owner); the owner tried it in the Linux build of stage 6 ("todo ok") |
-| 6 MIDI | done and pushed on 26 Dec 2026, with a Linux build on GitHub; the owner tried it ("todo ok"). A note turns the Mute of its pad on or off (36 = pad 1); CC 120/123 are Stop; Play is a parameter |
+| 5 SAMPLING, Rec WAV, the background image | done and pushed on 26 Dec 2026, without building on GitHub (owner); the owner tried it in the Linux build of stage 6 (ok) |
+| 6 MIDI | done and pushed on 26 Dec 2026, with a Linux build on GitHub. **The owner has no way to try it**: tested only by the automatic tests (the engine, the plugin, and the VST3 and the LV2 in a host). A note turns the Mute of its pad on or off (36 = pad 1); CC 120/123 are Stop; Play is a parameter |
 | 7 Final review | **going on**. Linux: the code read whole, ten errors corrected with their tests, all the tests and pluginval 5 pass. Not pushed yet. Missing: ASan, UBSan and TSan of the corrections, the limiter (owner), Windows and macOS |
 
 - **Seen by hand in 3b** (the real Standalone, with a pretended mouse and keyboard on Linux): moving and folding cards, Esc, the help, full screen, F after a click on the panel.
