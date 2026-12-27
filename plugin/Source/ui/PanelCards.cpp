@@ -702,7 +702,7 @@ SettingsCard::SettingsCard (Model& m) : ModelCard (m, "set", "Settings")
 {
     rangeName.setText ("Pitch Range");
     range.setRange (-36, 36, 1);
-    range.setTooltip ("Bottom = minimum, Top = maximum. Double-click: reset to +/-12 st");
+    range.setTooltip ("Bottom = minimum, Top = maximum. Drag between the two to move the whole range. Double-click: reset to +/-12 st");
     range.onDragStart = [this] { model.beginParam ("pitchMin"); model.beginParam ("pitchMax"); };
     range.onDragEnd = [this] { model.endParam ("pitchMin"); model.endParam ("pitchMax"); };
     range.onValueChange = [this]

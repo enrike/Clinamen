@@ -204,9 +204,8 @@ public:
     void sync() override;
     std::function<void()> onLoadImage;                         // its dialog is the editor's
 
-    struct RangeSlider : juce::Slider
+    struct RangeSlider : ixi::ui::RangeSlider                  // the guide's, and its double-click goes back to +/-12
     {
-        RangeSlider() : Slider (TwoValueHorizontal, NoTextBox) {}
         std::function<void()> onDefault;
         void mouseDoubleClick (const juce::MouseEvent&) override { if (onDefault) onDefault(); }
     } range;

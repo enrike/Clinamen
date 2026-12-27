@@ -349,6 +349,29 @@ void controls (Desk& d)
     d.check (m.engineParams().plate.amount <= 0 && plate.amount.value.getText() == "off", "the plate off");
     set.range.setMinAndMaxValues (-24, 5, sendNotificationSync);
     d.check (exactlyEqual (m.engineParams().pitchMin, -24.0) && exactlyEqual (m.engineParams().pitchMax, 5.0), "Pitch Range");
+    const auto dragRange = [&set] (double from, double semitones)
+    {
+        auto& s = set.range;
+        const auto xOf = [&s] (double v) { return roundToInt (s.getPositionOfValue (v)); };
+        const Point<int> down (xOf (from), s.getHeight() / 2), end (down.x + roundToInt (semitones * (xOf (36) - xOf (-36)) / 72.0), down.y);      // it may end outside
+        s.mouseDown (Desk::event (s, down, down));
+        for (int i = 1; i <= 10; ++i) s.mouseDrag (Desk::event (s, down + (end - down) * i / 10, down));
+        s.mouseUp (Desk::event (s, end, down));
+    };
+    const auto rangeIs = [&m, &set] (double lo, double hi)
+    {
+        return std::abs (m.engineParams().pitchMin - lo) < 1e-4 && std::abs (m.engineParams().pitchMax - hi) < 1e-4      // the host keeps them as 0..1
+            && exactlyEqual (set.range.getMinValue(), lo) && exactlyEqual (set.range.getMaxValue(), hi);
+    };
+    dragRange (-10, 8);
+    d.check (rangeIs (-16, 13), "dragging between its thumbs moves the whole range");
+    dragRange (0, 60);
+    d.check (rangeIs (7, 36), "and it stops whole at the end");
+    dragRange (20, -60);
+    d.check (rangeIs (-36, -7), "at the other end too");
+    dragRange (-7, 12);
+    set.range.onValueChange();                                 // for one thumb JUCE calls it later, from the message loop
+    d.check (rangeIs (-36, 5), "a thumb moves alone");
     set.gridBox.setSelectedItemIndex (2, sendNotificationSync);
     d.check (m.engineParams().grid == ixi::PitchGrid::Scale && set.scaleBox.isEnabled(), "Grid");
     Desk::click (set.outline, true);
