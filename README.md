@@ -10,11 +10,11 @@ The clinamen is the small swerve that, for Lucretius, makes the atoms meet. The 
 ([Lauki](https://github.com/enrike/Lauki), [Slicer](https://github.com/enrike/slicer), [SpinDrum](https://github.com/enrike/spindrum)).
 
 > Clinamen began as one web page that runs in the browser (`web/`). It is now a native app in C++ / [JUCE](https://juce.com), like the other ixi audio apps: standalone and as a
-> VST3, LV2 and AU plugin, for Windows, macOS and Linux (`plugin/`). **It has no public version yet**: it can be built from here, and the web page goes on working.
+> VST3, LV2 and AU plugin, for Windows, macOS and Linux (`plugin/`). The web page goes on working, but it does not change any more.
 
 ## Try it
 
-The quickest way is the web page: download [`web/index.html`](web/index.html) (the *Download raw file* button) and open it in a browser. Press **Play**, pull the handle of a pad and
+The app is in [*Releases*](https://github.com/enrike/Clinamen/releases): see *Download* and *Install*, below. To try it without installing anything, there is the web page: download [`web/index.html`](web/index.html) (the *Download raw file* button) and open it in a browser. Press **Play**, pull the handle of a pad and
 listen. Nothing else is needed, not even a connection. It is tested in Chromium; Firefox and Safari have not been tried yet.
 
 ## How it works
@@ -47,11 +47,47 @@ listen. Nothing else is needed, not even a connection. It is tested in Chromium;
 
 Press **Help** in the app for the full description of every control and the shortcuts.
 
+## Download
+
+Tagged versions are published under [*Releases*](https://github.com/enrike/Clinamen/releases) (`Clinamen-vX.Y.Z-<Linux|macOS|Windows>.zip`); test builds are under
+*Actions* → run → *Artifacts*. Each package has the folders `Standalone/`, `VST3/`, `LV2/` (and `AU/` on macOS), plus this README and the license.
+
+## Install
+
+Clinamen is an instrument: put it on an instrument track and rescan the plugins in your DAW. It plays by itself, no MIDI is needed.
+
+- **Linux** (distributions from 2022 onwards): run `Standalone/Clinamen` (if it does not start after downloading from *Actions*, make it executable: `chmod +x Standalone/Clinamen`).
+  Copy `VST3/Clinamen.vst3` to `~/.vst3/` and `LV2/Clinamen.lv2` to `~/.lv2/` (or `/usr/lib/vst3/`, `/usr/lib/lv2/` for all users).
+- **Windows:** run `Standalone/Clinamen.exe`. Copy `VST3/Clinamen.vst3` to `C:\Program Files\Common Files\VST3\` and `LV2/Clinamen.lv2` to `%APPDATA%\LV2\`.
+  The files are not signed: SmartScreen may warn the first time (*More info* → *Run anyway*).
+- **macOS** (universal: Apple Silicon and Intel, macOS 10.13 or later): drag `Standalone/Clinamen.app` to `/Applications`, copy `VST3/Clinamen.vst3` to `~/Library/Audio/Plug-Ins/VST3/`,
+  `AU/Clinamen.component` to `~/Library/Audio/Plug-Ins/Components/` (Logic, GarageBand…) and `LV2/Clinamen.lv2` to `~/Library/Audio/Plug-Ins/LV2/`.
+  The builds are not notarized yet, so macOS says it "cannot be opened" or "is damaged", and a DAW may fail to load the plugins (Logic reports the AU as failing validation): remove the download
+  quarantine once, in Terminal, then rescan the plugins (in Logic: *Plug-in Manager → Reset & Rescan Selection*):
+  `xattr -dr com.apple.quarantine /Applications/Clinamen.app ~/Library/Audio/Plug-Ins/VST3/Clinamen.vst3 ~/Library/Audio/Plug-Ins/Components/Clinamen.component ~/Library/Audio/Plug-Ins/LV2/Clinamen.lv2`
+  For the app alone, right-click `Clinamen.app` → *Open* → *Open* also works; on macOS 15 (Sequoia) and later that is not enough: try to open it once, then
+  *System Settings → Privacy & Security → Open Anyway*.
+
+Not tried by hand yet: the AU, the keyboard shortcuts on macOS, a MIDI keyboard, nor any DAW (the plugins pass automatic tests in a host and pluginval). If something fails, please tell us in [*Issues*](https://github.com/enrike/Clinamen/issues).
+
+## Build
+
+Requirements: CMake ≥ 3.22 and a C++17 compiler. JUCE 9.0.6 is downloaded automatically (or `-DJUCE_DIR=/path/to/JUCE`).
+On Linux (Debian/Ubuntu): `sudo apt install libasound2-dev libjack-jackd2-dev libx11-dev libxext-dev libxinerama-dev libxrandr-dev libxcursor-dev libxi-dev libfreetype-dev libfontconfig1-dev libgl1-mesa-dev lv2-dev`
+
+```
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+```
+
+Output in `build/Clinamen_artefacts/Release/`: `Standalone/`, `VST3/`, `LV2/` and, on macOS, `AU/`. For a universal macOS build add `-DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"`.
+Tests: `ctest --test-dir build -C Release` (on a Linux without a screen: `scripts/run-gui-tests.sh ctest --test-dir build`, with xvfb and openbox).
+
 ## Contents
 
 | File | Contents |
 |------|----------|
-| `plugin/` | The app, in C++ / JUCE. To build it: `cmake -S . -B build -DCMAKE_BUILD_TYPE=Release`, then `cmake --build build` |
+| `plugin/` | The app, in C++ / JUCE (see *Build*) |
 | `web/index.html` | The web prototype, closed: the app gives the same sound. The audio engine is an AudioWorklet with no page code and with fixed pools, so that it can be ported to C++ as it is |
 | `presets/` | The four presets as files, the same that are inside the page |
 | `docs/STATUS.md` | Where things stand and what is pending (read first) |
