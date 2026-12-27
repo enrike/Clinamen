@@ -525,6 +525,8 @@ The small swerve that, for Lucretius, makes the atoms meet: here the circles tra
 - **Sessions that say `"app": "Circles"` open as always** (`ourApp`), in the JUCE app too. The keys of the browser's storage (`circles.pads.*`) and the worklet keep the old word: nobody sees it, and nothing kept is lost.
 - Others with the name, found on the web: *clinamen*, a well-known sound installation by Celeste Boursier-Mougenot (porcelain bowls that drift and ring when they meet), and small programs made after it; a generative
   audiovisual instrument for the browser, GeoffreyDjof/clinamen on GitHub; several records. No commercial synth or plugin found. No trademark register was looked at: to do before the first public version.
+- Looked at again before 0.1.0 (27 Dec 2026), on the web only: a universe simulator for the browser (mrandhawa14/clinamen, GitHub), a small rhythm / idle game (ruoran, itch.io), a web app about the curves of a road
+  (qian-json/clinamen, GitHub) and a Python package for materials science (PyPI). Still no synth, plugin or company found. The registers (TMview, WIPO, USPTO, OEPM) refuse searches by a program or ask for a captcha: the owner looks at them by hand.
 
 ## Esc never stops the sound (owner, 26 Dec 2026; common rule, guide §3)
 Pressed by mistake it would leave a concert in silence. Each press does one thing, the first that applies: cancels a drag (also of a card), closes the menu or Help, leaves full screen, clears the selection; else nothing.

@@ -3,17 +3,20 @@
 Read first: the guide (https://github.com/enrike/ixi-juce-guide), `CLAUDE.md`, `docs/DECISIONS.md` (the why of everything), then this.
 The app is the JUCE one, `plugin/`; `web/index.html` is the closed prototype that it comes from. `README.md` and `docs/screenshot.png` show it to others: keep them up to date. The owner treats it as an experiment: big changes are expected, and parts may be thrown away.
 
-Guide: 3bba800 (the guide commit this app is up to date with).
+Guide: 460911d (the guide commit this app is up to date with).
 
 ## Next (go on from here)
-The port to JUCE is finished, on the branch `juce-port`: its seven stages are done and the owner's questions answered (last section of `docs/DECISIONS.md`). What comes now, each with the owner's yes:
-1. **Merge `juce-port` into `main`**, by pull request, when the owner says "mergea". Before it, the guide's `check-guide.sh` (in line at 3bba800 on 27 Dec 2026).
-2. **The first public version**: the trademark check of the name, and the release (guide §8: a full build of the branch before the tag, the owner's yes for the tag). The name and the codes cannot change after it.
-3. To try, by whoever can: the AU, Esc and the shortcuts on macOS, a DAW, a MIDI keyboard.
+The port to JUCE is finished and in `main` (PR 33, c156851, 27 Dec 2026). What comes now, each with the owner's yes:
+1. **The first public version, 0.1.0**, on the branch `release-0.1.0` (plan approved by the owner, 27 Dec 2026). The name and the codes cannot change after it. In this order (guide §8):
+   - [ ] The name in the trademark registers. They let no program search them, so the owner looks by hand; the web is searched (DECISIONS, "The name").
+   - [x] README (Download, Install, Build) and `docs/macos-signing.md`. The version was already 0.1.0.
+   - [ ] "sube": push, and the full build of the branch on GitHub (three systems, tests, pluginval).
+   - [ ] "mergea": pull request and merge. Then the owner creates the tag `v0.1.0` on `main`, and GitHub makes the Release.
+2. To try, by whoever can: the AU, Esc and the shortcuts on macOS, a DAW, a MIDI keyboard.
 Not decided, and not urgent (ask first): a global Detune, changes in "reset to default", chords in Note.
 
 ## The port to JUCE (26 and 27 Dec 2026)
-Branch `juce-port`, from `main` (02e9913). The instructions are `docs/port-prompt.md`; the plan, what was decided and where each file comes from, the last section of `docs/DECISIONS.md`.
+Branch `juce-port`, from `main` (02e9913), merged on 27 Dec 2026 (PR 33). The instructions are `docs/port-prompt.md`; the plan, what was decided and where each file comes from, the last section of `docs/DECISIONS.md`.
 
 | Stage | State |
 |---|---|
@@ -64,6 +67,7 @@ Branch `juce-port`, from `main` (02e9913). The instructions are `docs/port-promp
 - Advice: suitable, but later: when Circles is in JUCE, Lauki, GrainBox and StockSynth are up to date, and the common files have gone some weeks with few changes. Try it first in one app.
 
 ## Branches
+- `release-0.1.0`: the first public version, from `main` (c156851). `juce-port` is merged and can be deleted.
 - `card-order` and `pad-look`: merged on 26 Dec 2026; `pad-look` can be deleted. The next changes of `web/` start from `main`, on a new branch.
 - `plate-volume`: the plate that keeps the volume, and all the work up to the freeze of `web/`; merged on 25 Dec 2026 (PR 26). Small corrections of the docs still go here.
 - `tests`: the test scripts (`tests/`, see its README), not in `main`.
