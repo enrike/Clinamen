@@ -526,7 +526,10 @@ The small swerve that, for Lucretius, makes the atoms meet: here the circles tra
 - Others with the name, found on the web: *clinamen*, a well-known sound installation by Celeste Boursier-Mougenot (porcelain bowls that drift and ring when they meet), and small programs made after it; a generative
   audiovisual instrument for the browser, GeoffreyDjof/clinamen on GitHub; several records. No commercial synth or plugin found. No trademark register was looked at: to do before the first public version.
 - Looked at again before 0.1.0 (27 Dec 2026), on the web only: a universe simulator for the browser (mrandhawa14/clinamen, GitHub), a small rhythm / idle game (ruoran, itch.io), a web app about the curves of a road
-  (qian-json/clinamen, GitHub) and a Python package for materials science (PyPI). Still no synth, plugin or company found. The registers (TMview, WIPO, USPTO, OEPM) refuse searches by a program or ask for a captcha: the owner looks at them by hand.
+  (qian-json/clinamen, GitHub) and a Python package for materials science (PyPI). Still no synth, plugin or company found. The registers (TMview, WIPO, USPTO, OEPM) refuse searches by a program or ask for a captcha: the owner looked by hand.
+- **TMview, names that contain "clinamen"** (owner, 27 Dec 2026): 11 results, none in class 9 (software) or 15 (instruments), and none from the EUIPO, Spain, the USA or WIPO. The nearest that are alive, all French and in class 41 (education, culture, publishing):
+  Editions du Clinamen (4935618, 2023), Clinamen Santé (4301968) and Clinamen conduite du changement (4361078). The two in class 42 (4119506, 3896585) have expired. The rest: cosmetics (China, Korea), furniture (Germany, filed in Nov 2026) and an Italian
+  text with "inclinamento". Names that only sound alike were not searched. It is a look, not legal advice.
 
 ## Esc never stops the sound (owner, 26 Dec 2026; common rule, guide §3)
 Pressed by mistake it would leave a concert in silence. Each press does one thing, the first that applies: cancels a drag (also of a card), closes the menu or Help, leaves full screen, clears the selection; else nothing.
