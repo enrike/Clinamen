@@ -13,7 +13,8 @@ The port to JUCE is finished and in `main` (PR 33, c156851, 27 Dec 2026). What c
    - [x] First push and full build on GitHub (e1210e5, 27 Dec 2026): it passes on the three systems.
    - [x] Three changes of the guide (b979edd), that its session says the owner wants before this version: Pitch Range moves whole when dragged between its thumbs, the limiter says how much it takes off, and
      switched off it lets go at once. The tests and pluginval 5 pass on Linux.
-   - [ ] "sube": push; the owner tries them in the Linux build; then the full build again, since the code has changed.
+   - [x] Pushed (598bd20) and tried by the owner on Linux ("todo ok").
+   - [ ] The full build again, of 598bd20, since the code has changed.
    - [ ] "mergea": pull request and merge. Then the owner creates the tag `v0.1.0` on `main`, and GitHub makes the Release.
 2. To try, by whoever can: the AU, Esc and the shortcuts on macOS, a DAW, a MIDI keyboard.
 Not decided, and not urgent (ask first): a global Detune, changes in "reset to default", chords in Note.
