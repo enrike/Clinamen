@@ -9,9 +9,9 @@ Guide: b525031 (the guide commit this app is up to date with).
 The port to JUCE is finished and in `main` (PR 33, c156851, 27 Dec 2026). What comes now, each with the owner's yes:
 1. **0.1.0, the first public version, is out** (27 Dec 2026: PR 34, tag `v0.1.0` on 1739120). The tag's build passes on the three systems; the three zips were downloaded and looked at, and the Linux app starts.
    The name, the codes and the bundle and LV2 ids cannot change any more.
-2. **0.1.1**, being prepared on the branch `release-0.1.1` (owner, 27 Dec 2026). Only for Linux: the Standalone follows the system's sound card and microphone until the user chooses others (guide 60355c8, SYNC row 35).
-   An install of 0.1.0 keeps the card that it saved. Tried by the owner with their own cards on Linux ("todo ok", 27 Dec 2026).
-   Done: the version in `CMakeLists.txt`. To do (guide §8): push, the full build of the branch, "mergea", and the owner's tag `v0.1.1` on `main`.
+2. **0.1.1 is out too** (27 Dec 2026: PRs 35 and 36, tag `v0.1.1` on d5d0f2e). Only for Linux: the Standalone follows the system's sound card and microphone until the user chooses others (guide 60355c8, SYNC row 35);
+   an install of 0.1.0 keeps the card that it saved. Tried by the owner with their own cards. The tag's build passes on the three systems, and the three zips were downloaded and looked at.
+   The next changes start from `main`, on a new branch. If a macOS job is "cancelled" without having started, GitHub had no free machine: run the failed jobs again.
 3. To try, by whoever can: the AU, Esc and the shortcuts on macOS, a DAW, a MIDI keyboard.
 Not decided, and not urgent (ask first): a global Detune, changes in "reset to default", chords in Note.
 
@@ -67,7 +67,7 @@ Branch `juce-port`, from `main` (02e9913), merged on 27 Dec 2026 (PR 33). The in
 - Advice: suitable, but later: when Circles is in JUCE, Lauki, GrainBox and StockSynth are up to date, and the common files have gone some weeks with few changes. Try it first in one app.
 
 ## Branches
-- `release-0.1.0`: the first public version, from `main` (c156851). `juce-port` is merged and can be deleted.
+- `release-0.1.0`, `next-0.1.1`, `release-0.1.1` and `juce-port`: merged, they can be deleted.
 - `card-order` and `pad-look`: merged on 26 Dec 2026; `pad-look` can be deleted. The next changes of `web/` start from `main`, on a new branch.
 - `plate-volume`: the plate that keeps the volume, and all the work up to the freeze of `web/`; merged on 25 Dec 2026 (PR 26). Small corrections of the docs still go here.
 - `tests`: the test scripts (`tests/`, see its README), not in `main`.
