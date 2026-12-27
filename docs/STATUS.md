@@ -100,8 +100,7 @@ Branch `juce-port`, from `main` (02e9913). The instructions are `docs/port-promp
 - Pads come in and go out softly, and a change of source, sample, direction or region no longer clicks (measured, not judged by ear).
 
 ## Waiting for the owner
-1. The last sample of a loop (DECISIONS, last section).
-2. Before the first public version: a trademark check of the name, and the code of the plugin.
+1. Before the first public version: a trademark check of the name, and the code of the plugin.
 
 ## Next: the port to C++/JUCE (plan of the owner, through the guide session, 25 Dec 2026)
 - The questions by ear are closed (25 Dec 2026).
