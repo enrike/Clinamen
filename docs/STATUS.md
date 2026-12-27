@@ -1,11 +1,50 @@
-# Clinamen (Circles until 26 Dec 2026) — status (26 Dec 2026)
+# Clinamen (Circles until 26 Dec 2026) — status (27 Dec 2026)
 
 Read first: the guide (https://github.com/enrike/ixi-juce-guide), `CLAUDE.md`, `docs/DECISIONS.md` (the why of everything), then this.
-The whole app is `web/index.html`. `README.md` and `docs/screenshot.png` show it to others: keep them up to date. The owner treats it as an experiment: big changes are expected, and parts may be thrown away.
+The app is the JUCE one, `plugin/`; `web/index.html` is the closed prototype that it comes from. `README.md` and `docs/screenshot.png` show it to others: keep them up to date. The owner treats it as an experiment: big changes are expected, and parts may be thrown away.
 
-Guide: 9ef1b94 (the guide commit this app is up to date with).
+Guide: 3bba800 (the guide commit this app is up to date with).
 
-## In progress (26 Dec 2026; go on from here)
+## Next (go on from here)
+The port to JUCE is finished, on the branch `juce-port`: its seven stages are done and the owner's questions answered (last section of `docs/DECISIONS.md`). What comes now, each with the owner's yes:
+1. **Merge `juce-port` into `main`**, by pull request, when the owner says "mergea". Before it, the guide's `check-guide.sh` (in line at 3bba800 on 27 Dec 2026).
+2. **The first public version**: the trademark check of the name, and the release (guide §8: a full build of the branch before the tag, the owner's yes for the tag). The name and the codes cannot change after it.
+3. To try, by whoever can: the AU, Esc and the shortcuts on macOS, a DAW, a MIDI keyboard.
+Not decided, and not urgent (ask first): a global Detune, changes in "reset to default", chords in Note.
+
+## The port to JUCE (26 and 27 Dec 2026)
+Branch `juce-port`, from `main` (02e9913). The instructions are `docs/port-prompt.md`; the plan, what was decided and where each file comes from, the last section of `docs/DECISIONS.md`.
+
+| Stage | State |
+|---|---|
+| 0 Plan | done, approved by the owner on 26 Dec 2026 |
+| 1 Skeleton | done. Pushed on 26 Dec 2026 without building on GitHub (owner), only to go on in a new session |
+| 2a Engine: motion, distance, grid, Sample, soft in and out, limiter | done, pushed on 26 Dec 2026. It gives the same samples as the web's in twelve scenes |
+| 2b Lines, Spectral, Breath, Pluck and Klang, each in its file | done and pushed on 26 Dec 2026; the owner tried the Linux build ("todo ok"). The same samples as the web's in eleven more scenes |
+| 2c The plate | done and pushed on 26 Dec 2026; the owner tried the Linux build ("todo ok"). The same samples as the web's in six more scenes |
+| 3a The field: pads, circles, arrows, sand, mouse and menu | done and pushed on 26 Dec 2026; the owner tried the Linux build ("todo ok"). Drawn as the web's |
+| 3b The panel, the top bar, the help and the cards that move and fold | done and pushed on 26 Dec 2026; the owner tried the Linux build of 5d3f785 ("todo bien"). The same as the web's |
+| 4 Sessions, presets and the plugin's whole state | done and pushed on 26 Dec 2026; the owner tried the Linux build ("todo ok"). It opens the web's sessions, the old ones too, and the web opens its |
+| 5 SAMPLING, Rec WAV, the background image | done and pushed on 26 Dec 2026, without building on GitHub (owner); the owner tried it in the Linux build of stage 6 (ok) |
+| 6 MIDI | done and pushed on 26 Dec 2026, with a Linux build on GitHub. **The owner has no way to try it**: tested only by the automatic tests (the engine, the plugin, and the VST3 and the LV2 in a host). A note turns the Mute of its pad on or off (36 = pad 1); CC 120/123 are Stop; Play is a parameter |
+| 7 Final review | done. Pushed on 27 Dec 2026 (9f54441): the full build on GitHub passes on Linux, Windows and macOS, with its tests, pluginval 5 and packages; ASan, UBSan and TSan clean on Linux. The limiter is the guide's now (owner) |
+
+- **Seen by hand in 3b** (the real Standalone, with a pretended mouse and keyboard on Linux): moving and folding cards, Esc, the help, full screen, F after a click on the panel.
+- **Tests**: `clinamen_engine_tests <rate>`, `clinamen_plugin_tests`, `clinamen_host_tests` (VST3 and LV2), pluginval 5 (VST3): all pass on Linux. ASan + UBSan: the three of them. TSan: the engine with two threads, and the plugin tests, without reports.
+  On GitHub they pass on Windows and macOS too. Not tried: the AU, Esc and the shortcuts on macOS, a real sound card, a DAW.
+- **The reference**: `node plugin/tests/web/make-reference.js` runs the web's engine and saves its output (`plugin/tests/web/README.md`); `reference_tests.cpp` does the same with the C++ one and compares. Only to be run when a scene is added.
+- **What it opens with**: the web's eight still pads with Lines. The field and the panel are whole, with mouse, menu and keys (H, V, F11, Space, F, G, C, R, Del, Esc).
+- **CPU** of the engine alone, in this container, 32 pads of the six sources with the plate: 16 to 30 % of a core at 48 kHz, 30 to 40 % at 96. The rest, and the peaks of small blocks, in DECISIONS.
+- **Build**: `cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release [-DJUCE_DIR=<JUCE 9.0.6>]`, `cmake --build build`, `scripts/run-gui-tests.sh ctest --test-dir build`. A new container needs the apt packages of `.github/workflows/build.yml`.
+- **Seen by hand in 4** (the real Standalone on Linux): a preset from the menu, Save with its dialog, closed and opened again: everything comes back.
+- **Sessions**: `ModelSessions.cpp`, and the last section of DECISIONS. `node plugin/tests/web/make-sessions.js` makes the sessions of the web that the tests open, and also opens in the web the ones that `clinamen_plugin_tests <folder>` saves.
+- **Seen by hand in 5** (the real Standalone on Linux, without a sound card: a null device that goes much faster than real time): R starts, the minute ends it, the file is in Music/Clinamen/recordings and in the library.
+- **Stage 5**: `SampleRecorder.*`, `WavFile.h`, `SamplingCard` and the image row in `ui/PanelCards.*`, Rec WAV in `ui/TopBar.*` and `PluginProcessor`; the why, in the last section of DECISIONS. `media_tests.cpp` tests all of it.
+- **Stage 6**: `ClinamenProcessor::processBlock` reads the messages, `Engine::toggleMute` does the work in the audio thread and `Model::readEngine` brings the Mute back to the interface; the why, in the last section of DECISIONS. `midi_tests.cpp` tests it. **Play is a parameter** (owner): a host can
+  start Clinamen again after a CC 123; `Model::stop` (audio thread) and `Model::tellStop` (message thread).
+  Not tried: a real keyboard, nor a clip in a DAW.
+
+## The web prototype, closed (26 Dec 2026)
 **`web/` is closed** (owner, 26 Dec 2026), at 213b879: next is the port, in a new session that starts from `docs/port-prompt.md`.
 **`card-order`** (it contains `pad-look`) was merged into `main` on 26 Dec 2026, when the owner said so. What it brought:
 - **`pad-look`: a designer's icons in the pads.** Approved by the owner (26 Dec 2026); README, screenshots and the test `kq` are up to date with them. Selection stays the blue frame (decided). Pad outline is an option in SETTINGS, Off (decided). The pulse of Sample was made stronger: approved by the owner (26 Dec 2026).
@@ -62,17 +101,14 @@ Guide: 9ef1b94 (the guide commit this app is up to date with).
 - PAD and SOUND SOURCE act on the selected pads, or on all (badge ALL PADS in amber) when none is selected; Vol. of several pads keeps the mix.
 - Pads come in and go out softly, and a change of source, sample, direction or region no longer clicks (measured, not judged by ear).
 
-## Waiting for the owner
-1. Start the port (new session, `docs/port-prompt.md`). 2. Before the first public version: a trademark check of the name, and the code of the plugin.
-
-## Next: the port to C++/JUCE (plan of the owner, through the guide session, 25 Dec 2026)
+## How the port was planned (done; plan of the owner, through the guide session, 25 Dec 2026)
 - The questions by ear are closed (25 Dec 2026).
 - **`web/` is frozen as the reference at 213b879** (26 Dec 2026): the port is compared with it. A change to it from now on is told to the owner first, and its commit written here.
 - A **new session** does the port, on a branch, and `web/` stays: guide §12 and `templates/` first, then DECISIONS ("Port notes").
   Order: skeleton from the templates; engine, compared by measurements with the web's (same state, same output within a tolerance);
   interface with the common parts; sessions and the four presets; background image; MIDI last. Small builds that can be tried soon.
 - `docs/port-prompt.md` has the stages with the effort each one needs, what to take from the other apps (SpinDrum as the base, the common files from `templates/`) and the errors not to bring along. One stage per session. Code of SonicPen (a private repository) may be copied here: owner, 26 Dec 2026.
-- The name is Clinamen. Keep it and the codes of the plugin in one place: they cannot change after the first release. The codes are not decided: ask the owner.
+- The name is Clinamen. Keep it and the codes of the plugin in one place: they cannot change after the first release. The code is `Clnm` (owner, 27 Dec 2026).
 - Each sound source in its own file, with nothing of the rest of the app (they may go to other apps, not decided). The JUCE app opens the web's sessions, which carry the image
   inside (`BackImage::unpack`), and saves its own with the image linked. Not in the port, not decided: global detune, changes to `reset to default`.
 - The guide session is `session_01UHj6KeN8Fkw14wf1H3qfT4` (guide §1). A new session of Circles sends it its id first of all.
@@ -84,9 +120,6 @@ Guide: 9ef1b94 (the guide commit this app is up to date with).
 - The anchor, set aside by the owner (25 Dec 2026): the circle orbits its square instead of crossing the whole field. Do not bring it up again; see DECISIONS.
 - Klang pads that swap timbre when their circles meet, as FishTank's figures do.
 - A few loose grains all over the field, so that the colour map of the plate always shows whole.
-
-## Not started
-- MIDI. The JUCE port.
 
 ## For the port: the sand
 Not measured in JUCE. Keep it as pixels: write a `juce::Image` and draw it once with `lowResamplingQuality`, never a shape per grain. Keep the image at

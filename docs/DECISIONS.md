@@ -88,7 +88,7 @@ Where it differs from the pads version below; not merged, `pads` keeps pitch and
   Sessions schema 2 (`mode: "pads"`): samples by name, pads with position, handle (`ha` radians, `hm` units),
   circle position and direction, volDb, reverse, muted, locked, trim; missing samples link by name.
 - Six built-in loopable sounds (drone, plucks, wind, bells, pulse, glass) on 8 pads in a cluster.
-- Not done: MIDI (nothing to trigger; could map notes to mute/unmute later), per-pad loop crossfade length.
+- Not done: MIDI (nothing to trigger; could map notes to mute/unmute later: so it was done in the JUCE version, last section), per-pad loop crossfade length.
 
 ## Brought in line with the guide (Dec 2026, branch `guide-sync`)
 - Top bar: the ixi logo (20 px) is the only link to the site; Play blue / Stop green with icons (78 px); Hide Panel
@@ -542,3 +542,214 @@ The last two buttons of the top bar, 32 px wide, with the drawings of `IxiUiKit.
 - **The circle of the other pad stays where it is**, as its square does (owner, 26 Dec 2026): on the same point both circles would be one, at full volume.
 - Right-button drag: the sound; with Shift, all. A label by the pointer says which, live, and what it says at the release counts. Firefox opens its own menu with Shift + right button: there, press Shift once the drag has started (not tried).
 - "stop all sounds" is now "stop" / "play", the same as the button of the top bar.
+
+## The port to JUCE: the plan and where the code comes from (owner, 26 Dec 2026; branch `juce-port`)
+Plan approved by the owner on 26 Dec 2026, with these three points:
+- **The engine always works in blocks of 128**, as the web, whatever the host asks for (`Engine::QUANTUM`; the "Port notes" said 32). What is left over waits for the next call, so the output is
+  the same with any block size, it can be compared with the web's sample by sample, and nothing is delayed. Risk: with a very small block in the host, the work comes in peaks. To be measured
+  with the plate (stage 2c).
+- **The code of the plugin, `Clnm`, is provisional**: without one it does not build. Ask the owner before the first public version. Name and codes: only at the top of `CMakeLists.txt`
+  (the CI and packaging scripts carry the name too).
+- **MIDI**: it is declared as an instrument with a MIDI input, not used yet, as SpinDrum.
+
+Decided on the way:
+- It opens **playing**, as the other apps (the web opens stopped because the browser does not let it sound without a click). A plugin that opened stopped would be silent in its song. Told to the owner; the web
+  is the reference, so it can still be changed. (Since stage 6 Play is a parameter: a project saved stopped opens stopped.)
+- The master is a parameter in dB, -60 to +6 as in the other apps, and starts at -1.9 dB, the web's 0.8. The web only reaches 0 dB. It moves softly (15 ms, guide §6); the web's jumps.
+- The input bus exists already, for SAMPLING: it is never heard, nor in a bypass.
+
+Where each file comes from. Templates: guide 9ef1b94. SpinDrum: `main` c8419f5.
+
+| File | From |
+|---|---|
+| `plugin/Source/ixi/*`, `scripts/run-gui-tests.sh`, `screenshot.sh`, `tsan-build.sh` | templates, unchanged |
+| `StandaloneApp.cpp`, `scripts/asan-build.sh`, `.github/workflows/build.yml`, `packaging/macos-sign.sh`, `docs/macos-signing.md` | templates, with the name (and the input unmuted) |
+| `CMakeLists.txt`, `.gitignore` | SpinDrum, adapted |
+| `PluginProcessor.*` | SpinDrum: buses, bypass, state. Without tempo, host sync, recorder nor Rec WAV; a mono output is mixed in pieces, so a block bigger than announced sounds too (there it is silent) |
+| `ui/TopBar.*` | SpinDrum: Play, meters, Vol. The rest comes with what it opens. The master box is 6 px wider: there the value of Vol touches its right side |
+| `PluginEditor.*`, `Model.h`, `ui/FieldComponent.*` | new, small; to be replaced in stages 3 and 4 |
+| `dsp/Engine.*`, `dsp/BuiltInSounds.h` | new, from `web/index.html` (213b879) |
+| `tests/host_tests.cpp` | SpinDrum, without its Sync. The host sends its parameter changes with the next block (LV2): a test that sets a state right after them must run a block before |
+| `tests/engine_tests.cpp`, `tests/plugin_tests.cpp` | new |
+
+Seen in the web, copied as it is and to be decided by the owner: **a loop leaves out the last sample of its region** (`pos >= b - 1` goes back to `a`), so the built-in sounds, made to loop exactly, take a
+step twice as big at each turn. Hardly heard.
+
+## Stage 2a of the port: the engine with Sample (26 Dec 2026; branch `juce-port`)
+Plan approved by the owner the same day.
+- **Compared with the web's by its own output**: `plugin/tests/web/make-reference.js` runs the frozen engine in Node through twelve scenes and saves the sound and the state of the pads. The C++ one gives **the same samples, bit by bit**,
+  on Linux (GCC, x86-64), also with everything changing at random at 44.1, 48 and 96 kHz. The test allows 1e-6 (-120 dBFS), because `sin`, `cos` and `pow` may be rounded in another way on Windows and macOS. Checked that it notices small changes:
+  a time 0.5 % longer or a thousandth of a semitone make it fail.
+- **Files**: `Engine` (pads, motion, Sample), `EngineControl` (the message thread's side), `Commands.h` (orders and queue), `Grid.h`, `Limiter.h`, `Random.h`, `BuiltInSounds.h`. Queue, status in atomics and samples freed later, as in SpinDrum.
+- **A full queue loses nothing** (as when no audio runs): the changes of each pad wait joined in one. SpinDrum's drops them; there the state goes in tables, here it goes in the orders.
+- **Samples by a unique id**, never by their address. A removed one is freed when no pad sounds with it: the engine says when.
+- **`PitchGrid.h` is the guide's, unchanged.** In `Grid.h`, what it does not have: the note taken when the circle touches its line, and Cents acting on the pitch that sounds (in the other apps it does not).
+- **Latency**: the limiter's window is 3 ms but the sound comes out one sample less late: 131, 143 and 287 samples at 44.1, 48 and 96 kHz. That is what the host is told.
+- **When the host starts again** (another rate, its transport) the pads and circles stay where they are, and what waited for a fade comes at once. The web never does this.
+- **The shape of the field** changes the distances, so also the volumes, as in the web: the size of the window is heard. With the editor closed, the last one stays (4:3 if it was never opened). Not kept in the state yet: stage 4.
+- As in the web, the circles go on travelling while it is stopped.
+
+## Stage 2b of the port: Lines, Spectral, Breath, Pluck and Klang (26 Dec 2026; branch `juce-port`)
+Plan approved by the owner the same day.
+- **The same samples as the web's, bit by bit** (Linux, GCC, x86-64), in eleven new scenes: one per source, the changes between them, two at the ends of the range, and the six at random at 44.1, 48 and 96 kHz. The twelve of 2a give the
+  same bytes as before. What is random (Breath, Shimmer, Detune, the noise of a string) is compared by samples too, not only by level and spectrum: the web takes every number from one series, so the C++ asks in the same order.
+  **Whoever adds something that takes random numbers to the engine changes what comes after it**: give it its own `Random`.
+- Checked that the scenes notice small changes, about twenty made on purpose. The limits (the highest partial, the longest string) are only reached at some rates: hence the two scenes at the ends of the range.
+- **Files**, in `dsp/sources/`: each source in its own, one voice of one pad (Pluck: the 32 strings of all), with numbers in and a buffer out, nothing of pads nor of the engine. Shared: `Tables.h` (sine, reed, pitch of a note), `Bands.h`
+  (Spectral and Breath: in the web a pad has one bank for both, and goes on from it when it changes) and `Blows.h` (when Pluck and Klang are struck). `Random.h` is outside, the engine's.
+- **From SonicPen** (`main` 2cfe533, `SonicEngine`): the shape of it, the tables and the string. The sums are the web's: SonicPen counts in `float` where the web does in `double`.
+- What all share stays in `Engine::synthPad`: volume by distance, pan, soft in and out, Detune. They work in pieces of 32 inside the 128, as in the web.
+- One thing more than in the web: a band of Breath never advances a whole cycle per sample. In the web that would read outside the table (NaN), but only under about 28 kHz with everything at its highest; from 44.1 kHz on it cannot happen.
+- `Status::phase` is, for Pluck and Klang, how far the next blow of Repeat is (-1: none is coming), as in the web's snapshot.
+- CPU of the engine alone in this container, 32 pads of one source, all sounding, at 48 / 96 kHz: Sample 1.0 / 1.9 % of a core, Lines 1.6 / 3.1, Pluck 1.9 / 4.3, Klang 6.2 / 12.2, Spectral 9.0 / 17.9, Breath 11.9 / 20.0.
+- The app opens with the six sources in its eight provisional pads, so that they can be heard before there is a panel (stage 3).
+
+## Stage 2c of the port: the plate (26 Dec 2026; branch `juce-port`)
+Plan approved by the owner the same day; done in the session of 2b, whose commits were not on GitHub (the owner did not want them pushed yet).
+- **The same samples as the web's, bit by bit** (Linux, GCC, x86-64), in six new scenes, always with several pads: squares dragged, the four settings from end to end, what rings after its pad, and everything at random at 44.1, 48 and
+  96 kHz. Compared too: how much each mode rings, the gain that keeps the volume and the rub of each pad. Twelve small changes made on purpose were all noticed.
+- **Files**: `dsp/PlateShapes.h` (the modes and their shapes, also for the drawing of the sand) and `dsp/Plate.*` (the resonators), with nothing of the engine. A pad has its square, `hx, hy`; the settings are `EngineParams::plate`.
+  `Status::plate` says how much each mode rings, for the sand.
+- **The volume and the pan stay** with the plate at 50 %, in four places of the square and heights of the circle: Sample 0.8 dB, Lines 1.2, Pluck 1.3, Breath 1.6 at most; the pan, nothing.
+- **CPU** of the engine in this container, a shared machine whose numbers move a lot: 32 pads of the six sources with the plate, 16 to 30 % of a core at 48 kHz and 30 to 40 % (once 57) at 96. The loop of the resonators is written
+  so that both GCC and Clang do it fast: the first version took half as much again with GCC.
+- **The peaks of small blocks** (the risk of working in pieces of 128): with 32 pads a piece takes about 0.45 ms. A host with blocks of 64 at 48 kHz gives 1.3 ms, enough; with 32, 0.67 ms, tight; with 32 at 96 kHz, 0.33 ms: not enough
+  for 32 pads, enough for 8. Nothing changed for it; a way out, if it is ever needed: work one piece ahead, at the cost of 2.7 ms of latency.
+- The app opens with the plate at 50 %, as the web's, and the squares of the eight provisional pads spread over it. Fixed until its card comes (stage 3b).
+
+## Stage 3a of the port: the field (26 Dec 2026; branch `juce-port`)
+Done right after 2c, as the owner asked to go on without questions; these choices are still to be seen by the owner.
+- **Drawn as the web's**: every shape, with its control from one end to the other, and every state (selected, locked, muted, reversed, empty), on one sheet beside the web's at 2x: the same, but for tenths of a pixel in the numbers.
+  `clinamen_plugin_tests <folder>` saves that sheet (`sheet.png`).
+- **Files**: `ui/PadDrawing.*` (shapes, icons and pulses: values in, paths out, so that a new drawing touches only that file), `ui/Sand.*`, `ui/Guides.*`, `ui/FieldComponent.*` (painting and mouse), `Model.*` (pads, selection, library, copies).
+  From SpinDrum 53d59bd: the structure of the model and the field, the reading of audio files in the background, the keys of the editor and `ui/HeldKeys.h`. From the templates: `ixi/ui/Toast.h`, unchanged.
+- **Frames**: 15 per second and 60 while dragging, as the guide says (the web, 60 always). Nothing is painted when nothing changes. 32 pads that sound, with the sand: 6 to 9 ms a frame at 1280 x 756 and 18 to 25 ms at twice as many pixels, in
+  this container and without a graphics card. Background, guides and sand are one opaque layer, and the dotted lines one path each: before, it took three times as long.
+- **Only what changes goes to the engine.**
+- **With no audio running** (no sound card, a host that is stopped) the circles do not travel, but they can be moved by hand and have their size, as the web does before its first sound.
+- **Squares that cover each other**: the click takes the one that is seen on top, so first the selected ones, as SpinDrum. The web goes by number only.
+- **Esc during a drag** leaves things where they are, without a throw and without copying, as the web. SpinDrum takes them back to where they were.
+- **Keys** here: Esc, Delete, C (circles first), F (freeze), G (guides), Space (wrap / bounce, as in the web; not Play). V and H come with what they open.
+- **Audio files**: from the menu ("import sound...") or dropped. On a pad, it and its selection get the first one; elsewhere, the selected pads. In the web, one file dropped elsewhere also waits for the next pad that is clicked,
+  and several go to the empty pads: with the library row, stage 3b. A file with the name of another one takes its place, as in the web.
+- **The menu has no way yet to choose a source that is not Sample**: that is the panel's, as in the web.
+- It still opens with the eight provisional pads, not with the web's (eight still pads with Lines, close together), until there is a panel to change them.
+
+## Stage 3b of the port: the panel, the top bar and the help (26 Dec 2026; branch `juce-port`)
+Plan approved by the owner on 26 Dec 2026.
+- **Parameters of the host** (thirteen, and Play since stage 6; with the names and ids of the other apps where they have them): Master Volume, Speed, Reach, Bounce (Edges), Freeze, Plate Amount, Size, Ring and Damp, Pitch Range Min and Max, Pitch Grid, Scale.
+  What belongs to a pad is not one. Damp was missing in the plan shown to the owner; it is there because it is one more setting of the plate, in the web too. Reach goes even in ratio, also for the host. A pad's own settings: never a parameter each (32 pads).
+  Guides, sand, background, pad animation and outline are not either: they are not heard.
+- **Files**: `ui/Card.*` (a card, its rows and their measures), `ui/CardStack.*` (order, bars, blue line, scroll), `ui/PanelCards.*` (the six cards), `ui/HelpOverlay.*`. From SpinDrum 53d59bd: the top bar, the help's window, full screen and the measures and texts
+  of the rows. From the templates (ba097c8): `ixi/ui/RegionEditor.h`, unchanged. `Card` and `CardStack` know nothing of Clinamen: they are what may go to the guide's templates (the guide session noted the idea; proposed for when they have been used for a while).
+- **A new card**: a class with `rows()` (what it shows, from top to bottom) and `sync()`, and one line in `ClinamenEditor::addCards`. Its name (`pad`, `src`, `ctl`, `motion`, `plate`, `set`; later `smp`, `sess`) is what the saved order knows: never change it.
+- **The six cards of the web but SAMPLING and SESSIONS**, and without the Image row: no empty cards nor buttons that do nothing (owner). The help leaves them out too.
+- **Compared with the web side by side**, the panel with each source: the same rows and heights (1 or 2 px of difference: the guide's 24 px per row of switches, the web has 25). The sliders begin a little further in, as in every JUCE app of ixi.
+- **What the app remembers** (`Model::toValueTree`, inside the plugin's state, so per instance in a host): the panel shown or not, the cards that are open, their order (only when it is not the one of the app), guides, sand, pad animation and outline, and the background.
+  In the web the background goes with the session: moved in stage 4. Full screen and Solo are never remembered.
+- **Volume in dB**: the double-click of Vol. in the PAD card gives -1.4 dB to every pad of the card, as the web.
+- **Region** acts on the selected pads and shows the last one clicked. The template has no playhead over the wave, the web draws one: the field shows it on the pad, and the template is not changed here.
+- **The colour picker is JUCE's**, in a bubble over the panel, as SpinDrum.
+- **Esc**: a drag (of the field or of a card), a control in use (nothing), the help, a menu that has the keyboard (only lets it go), full screen, the selection. One press, one of them.
+- **Files dropped or loaded** now as in the web: on a pad, it and its selection; one file elsewhere, the selected pads and the next pad that is clicked; several, in order to the empty pads.
+- **It starts as the web's**: eight still pads with Lines, together in the middle. It sounds at once, and nothing moves until somebody pulls a handle or presses Vectors (the owner was told).
+
+## Stage 4 of the port: sessions, presets and the plugin's state (26 Dec 2026; branch `juce-port`)
+Plan approved by the owner on 26 Dec 2026, with the four points marked (plan).
+- **Files**: `ModelSessions.cpp` (all of it but the loading of files, that is in `Model.cpp`), `SessionsCard` in `ui/PanelCards.*`. From the templates, unchanged: `SessionRow.h`, `ReselectComboBox.h` (4a5d071) and `SessionStore.h` (2567af8). From SpinDrum
+  53d59bd: how a missing sample waits (`pending`), the dialogs of the editor and the message after an import. The presets are the files of `presets/`, in the binary; they are the ones inside the web, checked.
+- **The format is the web's** (schema 2), with three things more, that the web ignores: the `path` of each sample, `activeSample`, and `builtin:<name>` as the path of a sound that the app makes itself, so that a file of the user with the same name is not taken
+  for it. The pads call their sample by its name, unique in the library, as in the web: each one opens the files of the other. Tested both ways: sessions of the web and of seven of its older versions, opened and saved by both, give the same.
+- **A session file does not keep the shape of the field nor the size of the window** (plan), as in the web; the plugin's state does, because the shape is heard: the distances between circles change with it. With the editor open, the window stays as it is.
+- **Opening a session adds its samples to the library**, and the ones that were there stay (plan), as SpinDrum. The plugin's state is the whole library: a sample that was deleted does not come back.
+- **The background image** of a session is kept and saved again, not seen until stage 5 (plan). "new session" and "reset to default" remove it, as in the web.
+- **The sessions that say "Circles" open** (plan: when the template let them): `olderNames`, asked for from here, is in the guide's `main` since 2567af8.
+- **A missing sample** waits in its pad, with its region. It is looked for at its path, then next to the session file, then by its name in the library and among the sounds of the app. When it is loaded by hand, it links by itself.
+  Three differences with the web, on purpose: there the region goes back to the whole sample when it links; a click on the square of a pad whose sample is missing gives it the last sample; and a preset does the same with that pad. Here the pad goes on waiting
+  (guide, §5: each item keeps the sound it has), as in SpinDrum.
+- **While the samples of a session load**, PAD says "loading: name". Another session opened meanwhile makes the first ones unwanted; what the user was loading goes to the library, not to the pads of the new session. A state asked for at that moment is whole.
+- **Where the circles are**: only the engine knows, and it hears of things a moment later. It publishes how many orders it has taken; until it gets to the last one that placed a circle, the places are the model's. Before, a state asked just after opening a
+  session had the circles of the session before. With no editor open, the processor reads them.
+- **The state given by a host from another thread** stays pending until it has been applied, not until it begins to be: a host that asks for it in between got the old one. The pattern of the guide had that hole, in every app: told to its session, and corrected there; the code here is
+  the guide's since 6ab1131 (it also refreshes the cache with nothing pending, as SpinDrum: the constructor asks for it).
+- **The list of sessions goes into the state as XML that is already made**, and it is made again only when the list or the image change: with images of 600 KB in its sessions, the state took 20 ms (one) to 190 (nine), once a second in the message thread, and the
+  field would have stopped each time. Now 0.3 to 2 ms.
+- **Every pad comes again when a state is given**: its circle grows from nothing in 0.8 s, as when a session is opened in the web.
+- **SESSIONS and SAMPLING are closed the first time** (guide §3), and "reset to default" does not open them. Closed, SESSIONS says which session is open.
+- **The whole panel no longer fits in the window of the start**: SESSIONS takes 36 px more, closed. There is a scroll bar.
+- **The mouse wheel never changes a value** (owner, 26 Dec 2026; common rule, guide §3): over a slider it scrolls the panel. `wheelOnlyScrolls` of `IxiUiKit.h` (6ab1131), at the end of the editor's constructor and in the colour picker, that is made later.
+
+## Stage 5 of the port: the background image, SAMPLING and Rec WAV (26 Dec 2026; branch `juce-port`)
+Plan approved by the owner on 26 Dec 2026.
+- **Files**: from the templates (6ab1131), unchanged, `BackImage.h`. `SampleRecorder.*`, the meter of the SAMPLING card, its texts and Rec WAV (`ui/TopBar.*`, `PluginProcessor`) come from SpinDrum 53d59bd. `WavFile.h` is new: SpinDrum has the writing of the file twice,
+  in the recorder and in the processor; here both use one. The tests are in `media_tests.cpp`.
+- **The image**: PNG or JPG only (JUCE reads no WebP, the web does). A session of the web brings its picture inside, and it is shown and saved again as it came; one loaded here is a link to its file, as in the other JUCE apps. In the plugin's state the link goes with the
+  sessions' list and Amount and Fit with the session, so that moving Amount does not make the list again. Over the image, the guides are white or black, whichever is seen better.
+- **SAMPLING has the guide's five sources** (§6); the web has three. It starts with Clinamen output, as the web. The input is never sent to the output.
+- **Gain of Clinamen output: +12.4 dB**, as SpinDrum. Checked with the guide's test: a pad's output sampled four times in a row into that pad moves its level by 0.12 dB in all.
+- **An error of SpinDrum's recorder, corrected here**: stopped in the very block in which the sound gets to Start at, it went on "recording" without a file (the audio thread wrote its state over the one of Stop). With a test: 1663 of 4000 times before, none now. Told to the
+  guide session (26 Dec 2026). Also: the audio thread empties by itself the 10 ms that are kept, and holding R does not start and stop again and again.
+- **Names of the recordings**: rec-001.wav and on, after the highest number in the folder, in the library and among the missing samples: the library replaces a sample by another of the same name, and a missing one would link to the new file.
+- **Where a recording goes** (as the web): to the pads that were selected at Stop, with Into selected; if not, to the next pad that is clicked.
+- **Without an input**, the input sources do not start, and say why; Input + Clinamen output records only the output, and says it.
+- **The settings of SAMPLING are the plugin's, not of the sessions** (they belong to the computer, not to the piece). "reset to default" leaves them as they are.
+- **If Clinamen is closed while sampling**, the file stays in the folder, but it does not come to the library.
+- **Rec WAV**: no dialog, `clinamen_YYYY_MM_DD_HH_MM_SS.wav`, 24-bit stereo, after the limiter and Master Volume; a mono output goes to both channels.
+
+## Stage 6 of the port: MIDI (owner, 26 Dec 2026; branch `juce-port`)
+What the others do: the guide says note 36 = the first pad, and upward, and CC 120/123 = stop all. Only Lauki has it (a note is a press on the pad: it starts or stops a loop); Slicer, SpinDrum, GrainBox, StockSynth and
+SHELL take MIDI and do nothing with it. In Clinamen no pad is triggered, so the owner chose, from three:
+- **A note turns the Mute of its pad on or off** (chosen by the owner): 36 is pad 1, 67 is pad 32, on any channel. It is what a press does to a loop in Lauki, and the circles go on deciding the volume. The velocity and the end of the note do not
+  count, and a note with no pad does nothing. The number is the one drawn beside the pad: when a pad is removed, the ones after it move one note down.
+- Not chosen: a note that is held plays its pad with its velocity (it breaks "how close is the volume"); notes that change the pitch, for chords (it meets the idea of Note, not decided).
+- **CC 120 and 123 are Stop** (guide), and touch no Mute. Then a note does not start Play.
+- **Known, told to the owner before**: a note changes the Mute, it does not set it, so a clip stopped half way in a DAW may sound the other way round the next time. And some hosts send CC 123 when they stop: Clinamen stays stopped until Play is pressed.
+- **Seen in the tests: in a VST3 the controllers are parameters.** VST3 has no CC, so JUCE gives the host one more parameter for each controller of each channel, 2080 of them, "MIDI CC 1|123" among them. A host that moved all the parameters of
+  the plugin would stop Clinamen, as our own `host_tests.cpp` did: now it leaves those out. In LV2 there is nothing of this. And from the host there was no way back, hence the next one.
+- **Play is a parameter** (chosen by the owner, 26 Dec 2026), as in Slicer, GrainBox, StockSynth and SHELL (in Lauki and SpinDrum it is not), so a host can start Clinamen again and automate it. On from the start: a new Clinamen opens playing, as before.
+  It is saved with the project, as the other parameters, and as in those apps: what is saved stopped opens stopped, and in the standalone app what is closed stopped. A project of before has no Play, and plays. It is no setting: no session, New nor
+  reset to default touches it.
+
+How it is made:
+- **In the audio thread** (`ClinamenProcessor::processBlock`, `Engine::toggleMute`): in time, with the editor closed and when a host renders faster than real time. The block is cut at each message, and the note counts from the next 128 samples of the
+  engine (at most 3 ms): the same output with any block size of the host. No locks and no allocations.
+- **Mute now has two owners, the hand and the notes.** The engine has the last word: it publishes the Mute of each pad (`Status`) and the interface takes it when the engine has already had every order of its own (`EngineControl::mark`, as with the
+  places of the circles). There is no queue of notes to get full or to lose one. If the hand and a note come at once, the later one counts. A session or a state asked for just after a note has it (`Model::now`).
+- **Solo is told apart from Mute** (`leftOut`): before, a pad left out by Solo was just muted for the engine, and a note would have brought it back. And each pad knows its number (`PadChange::number`).
+- **Pluck and Klang come back with a blow** when another circle is near (with Sync, on their next beat), and a Sample goes on where its playhead is: as with the Mute of the panel.
+- In a bypass the messages are thrown away, as in the other apps.
+- **CC 123 and the parameter Play**: the audio thread changes only the value (`Model::stop`: an atomic, no listeners, no locks) and the sound stops there; the message thread then tells the host and the interface, as a gesture (`Model::tellStop`, from
+  `readEngine`, also with the editor closed). If the host has started it again meanwhile, nothing is told. A state asked for in between says stopped.
+- No learn, no other controllers: the host already moves the fourteen parameters.
+- Tests: `midi_tests.cpp`, `engine_tests.cpp`, and `host_tests.cpp` with the VST3 and the LV2.
+- Proposed to the guide session (26 Dec 2026): what a note does in an app where nothing is triggered, and the controllers that are parameters in a VST3.
+
+## Stage 7 of the port: final review (26 Dec 2026; branch `juce-port`)
+Plan approved by the owner on 26 Dec 2026. The code read whole, with a test for each error found (`robustness_tests.cpp`; each one was seen to fail before its correction):
+- **Two files with the same name loaded together** (from two folders, on a pad) closed the app: the second takes the place of the first in the library, and the pad was given the first. Now it gets the one that is there.
+- **Cents** worked out its step (10 or 50 cents) only when the window changed its size; the web does it with every change of the Pitch Range. Now the engine asks for it each time (`centsStep` in `Grid.h`), with the height of the field, that is also in the plugin's state.
+- **The sample rate changes while Rec WAV or SAMPLING record**: the file went on at the rate of its header, that is, at a wrong pitch from there on. Now the recording ends there, whole, and it is told in red. `WavFile` knows both rates; the audio thread writes nothing more, the timer closes it.
+- **The state asked by a host's thread while another one was being applied in the message thread** was the old one. Found with the guide's test (from StockSynth). The pattern of the guide (`TimedMessageLock.h`) has the same hole: told to its session.
+- **A parameter that is not a number** (a damaged state, or a host) stayed for ever in the places of the circles. It goes to its default, both in the state and in the engine's parameters.
+- **A parameter that an older state does not have** goes to its default (guide §6). JUCE 9.0.6 already does it in our test (the empty tree that it adds gets the default), but now it does not depend on that.
+- **0 Hz in `prepareToPlay`** (some hosts say it first): the same, no number was right after it. Now it takes 44100 until the true one comes.
+- **Damaged sample files**: with values far beyond any sound (1e30) the plate gave NaN until Stop: they are limited to +-1000. A length that does not fit in an `int` is refused before reading.
+- **The menu of a pad after 9900 samples** in one session took a sound for a pad: the ids of the samples only grow. They come last now.
+Looked at and right: the queue and its merging, the freeing of samples, the limits of the sources, deleting while a list is walked, Esc, the menus' look, `.WAV` in upper case, repaints at rest, bypass, mono output, rests of SpinDrum in names and texts (none).
+Known and left as in the web: a string longer than 4000 samples does not fit, so only over 96 kHz the lowest notes of Pluck go up.
+- **The presets** reach -4.6 dBFS at most, so the limiter never acts in them.
+- **The limiter, measured** (30 s of the engine without it, then each one over the same sound; Clinamen's: -1 dBFS, always on, recovers in 400 ms; the guide's: 0 dBFS, with a switch, recovers fast from one peak and slowly from many):
+  - With the Vol of the start (-1.9 dB) and 8 or 16 loud pads neither does anything (peaks from -6.7 to -2.5 dBFS). With 32 they act a little.
+  - Far over (Vol +6 dB), how much the volume moves: 16 pads 8.0 dB/s against 3.1; 32 pads 12.7 against 6.6; with the plate at 50 %, 6.7 against 2.8 and 12.0 against 5.6. The guide's moves the volume about half as much, and sounds from 0.3 to 0.5 dB louder.
+  - Heard by the owner too (24 pads, Vol +6 dB): hardly any difference.
+- **The limiter is the guide's** (owner, 26 Dec 2026): `ixi/source/Limiter.h`, unchanged from the template, with `Limiter` ON | OFF in SETTINGS, on from the start. It is the fifteenth parameter of the plugin (`limiter`) and is saved in the sessions too; a session without it
+  (the web's, the presets, the ones of before) opens with it on, and "reset to default" turns it on. The delay is the same when it is off.
+  The web keeps its own, that is the one of its saved output: the reference tests run the engine with the limiter off and put the web's after it (`tests/WebLimiter.h`), so they still compare every sample.
+- **Linux**: ASan + UBSan and TSan clean with the engine, the plugin and (for the first time with TSan) the host tests; pluginval 5.
+- **Windows and macOS, first full build** (26 Dec 2026, 63448e4): everything compiles, and the VST3 and the LV2 pass the host tests in both. On Apple's processors the engine gives the same samples as the web's. What failed:
+  - In the app: a 0 could be read as "+0.0 st" or "+0.0 dB" on macOS (1e-17: the processor rounds once where others do it twice). The sign goes with what is written now. And the minute of SAMPLING counted what a slow disk had not taken.
+  - In the tests: the engine's need 2 MB of stack, and Windows gives 1; a window lower than what was asked for, on a small screen; two values compared to the last bit; the keyboard, that macOS gives to no window there.
+- **The second full build** (27 Dec 2026, 9f54441) passes whole on the three: tests, pluginval 5 and packages. macOS: universal (arm64 + x86_64), not notarized. Not tried: the AU (it is only built and signed), Esc and the shortcuts on macOS, a real sound card or a DAW.
+- **A new Clinamen opens playing** (owner, 27 Dec 2026), as the other apps; the web opens stopped. A project opens as it was saved.
+- **A loop goes on leaving out the last sample of its region**, as in the web (owner, 27 Dec 2026): hardly heard, and the engine can still be compared with the web's sample by sample. To be corrected if the loops ever have to keep time (a Sync for Sample: not asked for), or if a region of a few milliseconds has to be in tune (200 samples: 9 cents high).
+- **The plugin's code is `Clnm`, for good** (owner, 27 Dec 2026). None of the other ixi apps has it (Lauk, Slcr, Spdr, Grbx, Stck, Shel, Snpn). With this the questions of the port are closed.

@@ -9,12 +9,12 @@ mixing as they meet and part. It plays by itself and is meant to be played live.
 The clinamen is the small swerve that, for Lucretius, makes the atoms meet. The app is a new version of Circles, a Python / Mirra app by ixi software, with the user interface of the other ixi audio apps
 ([Lauki](https://github.com/enrike/Lauki), [Slicer](https://github.com/enrike/slicer), [SpinDrum](https://github.com/enrike/spindrum)).
 
-> **This is a prototype**, one web page that runs in the browser. Soon it will be a native app in C++ / [JUCE](https://juce.com), like the other ixi audio
-> apps: standalone and as a VST3, LV2 and AU plugin, for Windows, macOS and Linux. Until then it can still change a lot.
+> Clinamen began as one web page that runs in the browser (`web/`). It is now a native app in C++ / [JUCE](https://juce.com), like the other ixi audio apps: standalone and as a
+> VST3, LV2 and AU plugin, for Windows, macOS and Linux (`plugin/`). **It has no public version yet**: it can be built from here, and the web page goes on working.
 
 ## Try it
 
-Download [`web/index.html`](web/index.html) (the *Download raw file* button) and open it in a browser. Press **Play**, pull the handle of a pad and
+The quickest way is the web page: download [`web/index.html`](web/index.html) (the *Download raw file* button) and open it in a browser. Press **Play**, pull the handle of a pad and
 listen. Nothing else is needed, not even a connection. It is tested in Chromium; Firefox and Safari have not been tried yet.
 
 ## How it works
@@ -33,6 +33,7 @@ listen. Nothing else is needed, not even a connection. It is tested in Chromium;
   moves the pitch of any pad at random, up to a semitone, also away from the notes of a scale.
 - **One pad, several or all.** The cards of the panel act on the selected pads, or on all of them when none is selected; their label says which.
   *Solo* lets you hear only the selected pads while the other circles go on.
+- **MIDI** (only in the JUCE version). Each note mutes its pad or brings it back: note 36 is pad 1, 37 pad 2, up to 67, pad 32. CC 120/123 stop everything, and a DAW can start it again, or automate it, with the parameter Play.
 - **Pitch Grid.** Off, Cents, Scale or Harmonic, as in Slicer and Lauki: what the pitch of every circle is rounded to as it moves.
 - **Background image.** Put a picture of yours behind the field and play over it: a score, a graphic score, a map, a photo... Load it in SETTINGS or drop it on
   the window; *Amount* mixes it with the background colour. It is only to be seen: it does not change the sound.
@@ -50,7 +51,8 @@ Press **Help** in the app for the full description of every control and the shor
 
 | File | Contents |
 |------|----------|
-| `web/index.html` | The whole app. The audio engine is an AudioWorklet with no page code and with fixed pools, so that it can be ported to C++ as it is |
+| `plugin/` | The app, in C++ / JUCE. To build it: `cmake -S . -B build -DCMAKE_BUILD_TYPE=Release`, then `cmake --build build` |
+| `web/index.html` | The web prototype, closed: the app gives the same sound. The audio engine is an AudioWorklet with no page code and with fixed pools, so that it can be ported to C++ as it is |
 | `presets/` | The four presets as files, the same that are inside the page |
 | `docs/STATUS.md` | Where things stand and what is pending (read first) |
 | `docs/DECISIONS.md` | Why everything is as it is |
