@@ -202,6 +202,7 @@ class SettingsCard : public ModelCard
 public:
     explicit SettingsCard (Model&);
     void sync() override;
+    void tick (double nowMs);                                  // what the limiter takes off, from the editor's timer
     std::function<void()> onLoadImage;                         // its dialog is the editor's
 
     struct RangeSlider : ixi::ui::RangeSlider                  // the guide's, and its double-click goes back to +/-12
@@ -215,6 +216,7 @@ public:
     SliderRow amount;                                          // these two, only with an image
     SwitchRow fit { ixi::ui::slate700, "Stretch", "Crop" };
     SwitchRow animation { ixi::ui::slate800 }, outline { ixi::ui::slate800 }, limiter { ixi::ui::slate800 };
+    ixi::ui::Badge limiterTag;                                 // "-9.8 dB", beside its name, while it works
     ixi::ui::ConfirmButton resetBtn { "reset to default", PanelButton::danger(), 10.0f };
 
 private:
@@ -222,6 +224,8 @@ private:
     void chooseBackground();
     void setRange (double lo, double hi);
     void nameImage();
+    void placeLimiterTag();
+    std::vector<std::pair<double, float>> reductions;          // of the last second: when (ms) and how much (dB)
     ixi::ui::TextItem rangeName, rangeValue { ixi::ui::mono (10.0f), ixi::ui::slate700, juce::Justification::centredRight },
                       ends[3] { { ixi::ui::mono (9.0f), ixi::ui::muted }, { ixi::ui::mono (9.0f), ixi::ui::muted, juce::Justification::centred },
                                 { ixi::ui::mono (9.0f), ixi::ui::muted, juce::Justification::centredRight } },

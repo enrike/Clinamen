@@ -34,6 +34,8 @@ public:
     /** Has the engine taken everything up to the last mark? */
     bool isMarkReached() const;
 
+    /** How much the limiter turns the output down (Engine::takeReductionDb). */
+    float takeReductionDb() noexcept { return engine.takeReductionDb(); }
     /** Often, from a timer: sends what waits and frees the samples that the engine has let go. */
     void update();
 

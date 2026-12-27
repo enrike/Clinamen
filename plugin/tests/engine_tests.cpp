@@ -445,6 +445,7 @@ int main (int argc, char** argv)
 
         // the switch: the same loud pads with it and without it
         const auto hum = sine (48000, 100, 48000 * 6);
+        float taken = 0, withDb = 0;
         const auto loudest = [&] (bool with)
         {
             Engine e;
@@ -473,10 +474,13 @@ int main (int argc, char** argv)
             render (e, o, sec, { 512 }, p);
             float most = 0;
             for (const float v : o.l) most = std::max (most, std::abs (v));
+            taken = e.takeReductionDb();
+            check (e.takeReductionDb() >= 0.0f, "the reading of the limiter starts again each time that it is read");
             return most;
         };
-        const float with = loudest (true), without = loudest (false);
+        const float with = loudest (true), without = (withDb = taken, loudest (false));
         check (with <= 1.0001f && with > 0.9f && without > 1.2f, "on, sixteen loud pads stay at 0 dBFS; off, they go over (" + std::to_string (with) + ", " + std::to_string (without) + ")");
+        check (std::abs (withDb + 20.0f * std::log10 (without)) < 1.0f && taken >= 0.0f, "and it says how much it takes off (" + std::to_string (withDb) + " dB), and nothing when it is off");
     }
     {
         // nothing clicks: each change of a pad that sounds, against the steepest step of its own tone

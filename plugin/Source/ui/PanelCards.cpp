@@ -760,6 +760,9 @@ SettingsCard::SettingsCard (Model& m) : ModelCard (m, "set", "Settings")
     init (outline, "Pad outline", "A thin dark line around the pads. It changes nothing in the sound", [this] (bool on) { model.setPadOutline (on); });
     init (limiter, "Limiter", "When a lot sounds at once it lowers the volume for a moment, so that it does not distort. It acts only over 0 dBFS",
           [this] (bool on) { model.setParam ("limiter", on ? 1.0f : 0.0f); });
+    limiterTag.setTooltip ("How much the limiter turns the output down now. With a lower Vol it goes away");
+    add ({ &limiterTag });
+    model.control.takeReductionDb();                           // what there was while nobody looked
     resetBtn.setTooltip ("Back to the default settings and pad layout and the cards as they were (keeps the samples, the pad sounds and the session list)");
     resetBtn.onConfirm = [this] { model.resetToDefault(); };
     add ({ &resetBtn });
@@ -833,6 +836,27 @@ void SettingsCard::sync()
     setBadge (grid == ixi::PitchGrid::Off ? String() : String (grid == ixi::PitchGrid::Scale ? ixi::kScales[scale].name : ixi::kPitchGridNames[(int) grid]), Badge::Tone::info, "Grid", true);
 }
 
+/** The most of the last second, so that it can be read (guide §6). Under 0.1 dB, nothing. */
+void SettingsCard::tick (double now)
+{
+    reductions.emplace_back (now, model.control.takeReductionDb());
+    reductions.erase (std::remove_if (reductions.begin(), reductions.end(), [now] (auto& r) { return now - r.first > 1000; }), reductions.end());
+    float most = 0;
+    for (const auto& r : reductions) most = std::min (most, r.second);
+    const String text = most > -0.1f ? String() : String (most, 1) + " dB";
+    if (text == limiterTag.getText()) return;
+    limiterTag.set (text, Badge::Tone::warn);
+    placeLimiterTag();
+}
+
+/** With nothing to say it has no width, so the tooltip of the name goes on working there. */
+void SettingsCard::placeLimiterTag()
+{
+    const auto r = limiter.name.getBounds();
+    const int x = r.getX() + (int) std::ceil (textWidth (sans (11.0f), limiter.name.getText())) + 6;
+    limiterTag.setBounds (x, r.getCentreY() - 8, limiterTag.getText().isEmpty() ? 0 : limiterTag.getIdealWidth(), 16);
+}
+
 void SettingsCard::rows (CardRows& r)
 {
     auto block = r.row (16 + 21 + 12);
@@ -869,6 +893,8 @@ void SettingsCard::rows (CardRows& r)
     r.toggle (animation);
     r.toggle (outline);
     r.toggle (limiter);
+    r.put (limiterTag, {});
+    placeLimiterTag();
     r.separator();
     r.put (resetBtn, r.row (20).removeFromRight (104));
 }

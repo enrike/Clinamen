@@ -87,6 +87,7 @@ void ClinamenEditor::addCards()
     panel.stack.addCard (std::move (sessions));
     auto settings = std::make_unique<clinamen::SettingsCard> (model);
     settings->onLoadImage = [this] { chooseImage(); };
+    settingsCard = settings.get();
     panel.stack.addCard (std::move (settings));
     panel.stack.onFold = [&model] (clinamen::Card& c) { model.setCardOpen (c.name, ! c.isOpen()); };
     panel.stack.onOrder = [this, &model] { model.cardOrder = panel.stack.getOrder(); };
@@ -159,6 +160,7 @@ void ClinamenEditor::timerCallback()
 {
     topBar.tick();
     sampling->tick();
+    settingsCard->tick (Time::getMillisecondCounterHiRes());
     maximise.remember (*this);
     if (! full && Desktop::getInstance().getKioskModeComponent() == nullptr)
         if (const auto* window = findParentComponentOfClass<DocumentWindow>(); proc.wrapperType != AudioProcessor::wrapperType_Standalone || (window != nullptr && ! window->isFullScreen()))

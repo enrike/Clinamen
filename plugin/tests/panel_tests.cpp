@@ -405,6 +405,51 @@ void controls (Desk& d)
     d.check (inside && d.editor.getPanel().getWidth() == 300, "everything fits in the narrowest panel");
 }
 
+/** What the limiter takes off, beside its name in SETTINGS. The clock is the test's. */
+void limiterReading (Desk& d, const File& shots)
+{
+    auto& set = d.card<SettingsCard>();
+    auto& m = d.model;
+    AudioBuffer<float> buf (2, 512);
+    MidiBuffer midi;
+    const auto play = [&] (int blocks) { for (int i = 0; i < blocks; ++i) d.proc.processBlock (buf, midi); };
+    d.proc.prepareToPlay (48000, 512);
+    set.tick (0);
+    d.check (set.limiterTag.getText().isEmpty() && set.limiterTag.getWidth() == 0, "the limiter at rest says nothing");
+    for (int i = 0; i < 24; ++i)
+    {
+        PadItem p;
+        p.src = Source::Lines; p.volDb = 6; p.x = p.hx = p.y = p.hy = 0.5;
+        m.createPad (p);
+    }
+    m.setParam ("masterVolume", 6);
+    m.setParam ("plate", 0);
+    m.control.update();
+    play (300);
+    set.tick (100);
+    const auto text = set.limiterTag.getText();
+    const auto name = set.limiter.name.getBounds(), tag = set.limiterTag.getBounds();
+    d.check (text.startsWith ("-") && text.endsWith (" dB") && text.getFloatValue() <= -0.1f, "many loud pads: it says how much it takes off (" + text + ")");
+    d.check (set.limiterTag.isVisible() && tag.getX() > name.getX() + 30 && tag.getRight() < set.limiter.sw.getX() && tag.getWidth() > 20, "beside its name, and clear of the switch");
+    if (shots != File())
+    {
+        const auto f = shots.getChildFile ("limiter.png");
+        f.deleteFile();
+        FileOutputStream os (f);
+        PNGImageFormat().writeImageToStream (set.createComponentSnapshot (set.getLocalBounds(), true, 2.0f), os);
+    }
+    set.tick (900);
+    d.check (set.limiterTag.getText() == text, "it stays a second, to be read");
+    set.tick (1200);
+    d.check (set.limiterTag.getText().isEmpty() && set.limiterTag.getWidth() == 0, "and then it goes");
+    m.setParam ("limiter", 0);
+    play (300);
+    set.tick (3000);
+    play (100);
+    set.tick (5000);
+    d.check (set.limiterTag.getText().isEmpty(), "switched off, nothing either");
+}
+
 void sessions (Desk& d)
 {
     auto& m = d.model;
@@ -578,6 +623,10 @@ void panelTests (const Check& check, const File& shots)
         controls (d);
         sessions (d);
         window (d);
+    }
+    {
+        Desk d (check);
+        limiterReading (d, shots);
     }
     Rig r (check);
     parameters (r);
