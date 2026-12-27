@@ -68,7 +68,7 @@ Clinamen is an instrument: put it on an instrument track and rescan the plugins 
   For the app alone, right-click `Clinamen.app` → *Open* → *Open* also works; on macOS 15 (Sequoia) and later that is not enough: try to open it once, then
   *System Settings → Privacy & Security → Open Anyway*.
 
-Not tried by hand yet: the AU, the keyboard shortcuts on macOS, a MIDI keyboard, nor any DAW (the plugins pass automatic tests in a host and pluginval). If something fails, please tell us in [*Issues*](https://github.com/enrike/Clinamen/issues).
+Not tried by hand yet: the AU, the keyboard shortcuts on macOS, a MIDI keyboard and any DAW (the plugins pass automatic tests in a host and pluginval). If something fails, please tell us in [*Issues*](https://github.com/enrike/Clinamen/issues).
 
 ## Build
 
