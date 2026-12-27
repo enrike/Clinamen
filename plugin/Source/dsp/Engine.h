@@ -133,6 +133,8 @@ public:
     /** The limiter needs to see 3 ms ahead: the output is that late. To be told to the host. */
     static int latency (double sampleRate) { return ixi::Limiter::latency (sampleRate); }
     void process (float* outL, float* outR, int n, const EngineParams&) noexcept;
+    /** For the interface, only one reader: how much the limiter has turned the output down since the last call, at the most, in dB (0 or less). */
+    float takeReductionDb() noexcept { return limiter.takeReductionDb(); }
     /** Audio thread, between two process(): a MIDI note. The pad with that number is muted, or not any more, from the next QUANTUM on. */
     void toggleMute (int number) noexcept;
 

@@ -525,6 +525,11 @@ The small swerve that, for Lucretius, makes the atoms meet: here the circles tra
 - **Sessions that say `"app": "Circles"` open as always** (`ourApp`), in the JUCE app too. The keys of the browser's storage (`circles.pads.*`) and the worklet keep the old word: nobody sees it, and nothing kept is lost.
 - Others with the name, found on the web: *clinamen*, a well-known sound installation by Celeste Boursier-Mougenot (porcelain bowls that drift and ring when they meet), and small programs made after it; a generative
   audiovisual instrument for the browser, GeoffreyDjof/clinamen on GitHub; several records. No commercial synth or plugin found. No trademark register was looked at: to do before the first public version.
+- Looked at again before 0.1.0 (27 Dec 2026), on the web only: a universe simulator for the browser (mrandhawa14/clinamen, GitHub), a small rhythm / idle game (ruoran, itch.io), a web app about the curves of a road
+  (qian-json/clinamen, GitHub) and a Python package for materials science (PyPI). Still no synth, plugin or company found. The registers (TMview, WIPO, USPTO, OEPM) refuse searches by a program or ask for a captcha: the owner looked by hand.
+- **TMview, names that contain "clinamen"** (owner, 27 Dec 2026): 11 results, none in class 9 (software) or 15 (instruments), and none from the EUIPO, Spain, the USA or WIPO. The nearest that are alive, all French and in class 41 (education, culture, publishing):
+  Editions du Clinamen (4935618, 2023), Clinamen Santé (4301968) and Clinamen conduite du changement (4361078). The two in class 42 (4119506, 3896585) have expired. The rest: cosmetics (China, Korea), furniture (Germany, filed in Nov 2026) and an Italian
+  text with "inclinamento". Names that only sound alike were not searched. It is a look, not legal advice.
 
 ## Esc never stops the sound (owner, 26 Dec 2026; common rule, guide §3)
 Pressed by mistake it would leave a concert in silence. Each press does one thing, the first that applies: cancels a drag (also of a card), closes the menu or Help, leaves full screen, clears the selection; else nothing.
@@ -753,3 +758,10 @@ Known and left as in the web: a string longer than 4000 samples does not fit, so
 - **A new Clinamen opens playing** (owner, 27 Dec 2026), as the other apps; the web opens stopped. A project opens as it was saved.
 - **A loop goes on leaving out the last sample of its region**, as in the web (owner, 27 Dec 2026): hardly heard, and the engine can still be compared with the web's sample by sample. To be corrected if the loops ever have to keep time (a Sync for Sample: not asked for), or if a region of a few milliseconds has to be in tune (200 samples: 9 cents high).
 - **The plugin's code is `Clnm`, for good** (owner, 27 Dec 2026). None of the other ixi apps has it (Lauk, Slcr, Spdr, Grbx, Stck, Shel, Snpn). With this the questions of the port are closed.
+
+## Before 0.1.0: three changes of the guide (27 Dec 2026; branch `release-0.1.0`)
+From the guide at b979edd, `IxiUiKit.h` and `Limiter.h` unchanged from the templates:
+- **Pitch Range**: `SettingsCard::RangeSlider` is now the guide's, with only its own double-click.
+- **The limiter says how much it takes off**: `limiterTag` beside its name, the most of the last second. It has no width while there is nothing to say. Only `SettingsCard::tick` may read it (each reading starts it again):
+  `Engine::takeReductionDb`, through `EngineControl`. What it did with the editor closed is thrown away when it opens.
+- **Switched off**, the volume is back in about half a second.

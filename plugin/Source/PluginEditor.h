@@ -68,6 +68,7 @@ private:
     clinamen::FieldComponent field;
     clinamen::CardPanel panel;
     clinamen::SamplingCard* sampling = nullptr;                 // in the panel
+    clinamen::SettingsCard* settingsCard = nullptr;             // too
     bool shownPlaying = false, shownPanel = false;
     ixi::ui::StyledButton exitFullBtn { "Exit Full Screen", ixi::ui::StyledButton::dark(), 12.0f };
     ixi::Toast toastView;

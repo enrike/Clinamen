@@ -39,13 +39,15 @@ pull requests from forks: those builds are signed ad hoc.
 
 1. Creates a temporary keychain and imports the certificate.
 2. Signs with the hardened runtime and a timestamp (`codesign --options runtime --timestamp`):
-   the LV2 binary, `Clinamen.vst3` and `Clinamen.app`.
-3. Uploads all three to Apple with `xcrun notarytool submit --wait` (1 to 15 minutes).
-4. Staples the ticket to `Clinamen.app` and `Clinamen.vst3` (`xcrun stapler staple`) so they work
+   the LV2 binary, `Clinamen.vst3`, `Clinamen.component` and `Clinamen.app`.
+3. Uploads the four to Apple with `xcrun notarytool submit --wait` (1 to 15 minutes).
+4. Staples the ticket to `Clinamen.app`, `Clinamen.vst3` and `Clinamen.component` (`xcrun stapler staple`) so they work
    offline. The LV2 folder cannot be stapled: Gatekeeper checks its notarization online the first time.
 5. Deletes the keychain.
 
-Clinamen uses neither the microphone nor the network, so it needs no entitlements.
+Clinamen does not use the network, but SAMPLING records the audio input in the standalone app. The text that macOS shows to ask for it is already in the app (`MICROPHONE_PERMISSION_TEXT`
+in `CMakeLists.txt`). **To do when there is a certificate**: with the hardened runtime the app also needs the entitlement `com.apple.security.device.audio-input`, which
+`macos-sign.sh` does not give; without it macOS denies the input. The ad-hoc signature has no hardened runtime, so it does not need it.
 
 ## Checking on a Mac
 
@@ -63,7 +65,7 @@ git push origin v0.1.0
 ```
 
 The CI builds the three platforms and creates a GitHub *Release* with
-`Clinamen-Linux.tar.gz`, `Clinamen-Windows.zip` and `Clinamen-macOS.zip`.
+`Clinamen-v0.1.0-Linux.zip`, `Clinamen-v0.1.0-Windows.zip` and `Clinamen-v0.1.0-macOS.zip`.
 
 ## Windows
 
