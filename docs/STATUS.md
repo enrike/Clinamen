@@ -20,11 +20,11 @@ Branch `juce-port`, from `main` (02e9913). The instructions are `docs/port-promp
 | 4 Sessions, presets and the plugin's whole state | done and pushed on 26 Dec 2026; the owner tried the Linux build ("todo ok"). It opens the web's sessions, the old ones too, and the web opens its |
 | 5 SAMPLING, Rec WAV, the background image | done and pushed on 26 Dec 2026, without building on GitHub (owner); the owner tried it in the Linux build of stage 6 (ok) |
 | 6 MIDI | done and pushed on 26 Dec 2026, with a Linux build on GitHub. **The owner has no way to try it**: tested only by the automatic tests (the engine, the plugin, and the VST3 and the LV2 in a host). A note turns the Mute of its pad on or off (36 = pad 1); CC 120/123 are Stop; Play is a parameter |
-| 7 Final review | **going on**. Linux: the code read whole, the errors found corrected with their tests; all the tests, pluginval 5, ASan, UBSan and TSan pass. The limiter is the guide's now (owner). Windows and macOS compile; what failed there in the first full build (26 Dec 2026) is corrected, to be seen in the next one. Then, the questions at the end |
+| 7 Final review | **done but for the owner's answers** ("Waiting for the owner", below). Pushed on 27 Dec 2026 (9f54441): the full build on GitHub passes on Linux, Windows and macOS, with its tests, pluginval 5 and packages; ASan, UBSan and TSan clean on Linux. The limiter is the guide's now (owner) |
 
 - **Seen by hand in 3b** (the real Standalone, with a pretended mouse and keyboard on Linux): moving and folding cards, Esc, the help, full screen, F after a click on the panel.
 - **Tests**: `clinamen_engine_tests <rate>`, `clinamen_plugin_tests`, `clinamen_host_tests` (VST3 and LV2), pluginval 5 (VST3): all pass on Linux. ASan + UBSan: the three of them. TSan: the engine with two threads, and the plugin tests, without reports.
-  Not tried: Windows, macOS, a real sound card, a DAW.
+  On GitHub they pass on Windows and macOS too. Not tried: the AU, Esc and the shortcuts on macOS, a real sound card, a DAW.
 - **The reference**: `node plugin/tests/web/make-reference.js` runs the web's engine and saves its output (`plugin/tests/web/README.md`); `reference_tests.cpp` does the same with the C++ one and compares. Only to be run when a scene is added.
 - **What it opens with**: the web's eight still pads with Lines. The field and the panel are whole, with mouse, menu and keys (H, V, F11, Space, F, G, C, R, Del, Esc).
 - **CPU** of the engine alone, in this container, 32 pads of the six sources with the plate: 16 to 30 % of a core at 48 kHz, 30 to 40 % at 96. The rest, and the peaks of small blocks, in DECISIONS.
@@ -37,7 +37,7 @@ Branch `juce-port`, from `main` (02e9913). The instructions are `docs/port-promp
   start Clinamen again after a CC 123; `Model::stop` (audio thread) and `Model::tellStop` (message thread).
   Not tried: a real keyboard, nor a clip in a DAW.
 - **For 7**, what there is:
-  - The table of `docs/port-prompt.md`: ASan, UBSan, TSan, pluginval, Windows and macOS. Windows and macOS have never been built: they need a push and a manual full build on GitHub (guide §7), that is, the owner's yes.
+  - The table of `docs/port-prompt.md`: ASan, UBSan, TSan, pluginval, Windows and macOS. All of it is done; a new full build on GitHub needs the owner's yes.
   - What waits for the owner: "Waiting for the owner", below.
   - Before a public version: the plugin's code, the trademark check, a release (guide §8: a full build of the branch before the tag).
 - **Still not decided** (ask first): the plugin's code (`Clnm`, provisional), a global Detune, changes in "reset to default", chords in Note.
