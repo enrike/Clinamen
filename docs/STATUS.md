@@ -3,22 +3,14 @@
 Read first: the guide (https://github.com/enrike/ixi-juce-guide), `CLAUDE.md`, `docs/DECISIONS.md` (the why of everything), then this.
 The app is the JUCE one, `plugin/`; `web/index.html` is the closed prototype that it comes from. `README.md` and `docs/screenshot.png` show it to others: keep them up to date. The owner treats it as an experiment: big changes are expected, and parts may be thrown away.
 
-Guide: b979edd (the guide commit this app is up to date with).
+Guide: 60355c8 (the guide commit this app is up to date with).
 
 ## Next (go on from here)
 The port to JUCE is finished and in `main` (PR 33, c156851, 27 Dec 2026). What comes now, each with the owner's yes:
-1. **The first public version, 0.1.0**, on the branch `release-0.1.0` (plan approved by the owner, 27 Dec 2026). The name and the codes cannot change after it. In this order (guide §8):
-   - [x] The name stays (owner, 27 Dec 2026): nothing in software or instruments in TMview (DECISIONS, "The name"). On Linux, here: all the tests and pluginval 5 pass.
-   - [x] README (Download, Install, Build) and `docs/macos-signing.md`. The version was already 0.1.0.
-   - [x] First push and full build on GitHub (e1210e5, 27 Dec 2026): it passes on the three systems.
-   - [x] Three changes of the guide (b979edd), that its session says the owner wants before this version: Pitch Range moves whole when dragged between its thumbs, the limiter says how much it takes off, and
-     switched off it lets go at once. The tests and pluginval 5 pass on Linux.
-   - [x] Pushed (598bd20) and tried by the owner on Linux ("todo ok").
-   - [x] The full build of 598bd20 passes on the three systems (27 Dec 2026).
-   - [ ] "mergea": pull request and merge. Then the owner creates the tag `v0.1.0` on `main`, and GitHub makes the Release.
-2. **0.1.1** (owner, 27 Dec 2026: not in 0.1.0): on Linux the Standalone follows the system's sound card until the user chooses one (guide 1615ebf, SYNC row 35, `standalone/SystemSoundCard.h`). An install of
-   0.1.0 keeps the card that it saved. Made and tried with false cards in PipeWire, on the local branch `next-0.1.1`; if that branch is lost, it is the template's file and its `StandaloneApp.cpp`, with the input open for SAMPLING.
-   Look first at what the guide says of the input: the first time, the one that is chosen by itself may not be the microphone, but the app's own ALSA client or the monitor of the output (told to its session).
+1. **0.1.0, the first public version, is out** (27 Dec 2026: PR 34, tag `v0.1.0` on 1739120). The tag's build passes on the three systems; the three zips were downloaded and looked at, and the Linux app starts.
+   The name, the codes and the bundle and LV2 ids cannot change any more.
+2. **0.1.1**, in `main` but not released: it waits for more changes (owner, 27 Dec 2026). Only for Linux so far: the Standalone follows the system's sound card and microphone until the user chooses others (guide 60355c8, SYNC row 35).
+   An install of 0.1.0 keeps the card that it saved. Tried by the owner with their own cards on Linux ("todo ok", 27 Dec 2026). To do, when the owner asks: the release, as 0.1.0 (guide §8): the version in `CMakeLists.txt` on a branch `release-0.1.1`, the full build, "mergea", and the owner's tag.
 3. To try, by whoever can: the AU, Esc and the shortcuts on macOS, a DAW, a MIDI keyboard.
 Not decided, and not urgent (ask first): a global Detune, changes in "reset to default", chords in Note.
 

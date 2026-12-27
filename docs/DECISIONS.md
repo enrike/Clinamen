@@ -765,3 +765,6 @@ From the guide at b979edd, `IxiUiKit.h` and `Limiter.h` unchanged from the templ
 - **The limiter says how much it takes off**: `limiterTag` beside its name, the most of the last second. It has no width while there is nothing to say. Only `SettingsCard::tick` may read it (each reading starts it again):
   `Engine::takeReductionDb`, through `EngineControl`. What it did with the editor closed is thrown away when it opens.
 - **Switched off**, the volume is back in about half a second.
+- **The sound card on Linux** (guide 1615ebf, `ixi/standalone/SystemSoundCard.h`, unchanged; `StandaloneApp.cpp` is the template's, with the input open for SAMPLING). Tried with two false cards and a false microphone in PipeWire 1.0.5:
+  with a valid setup saved, the version before stays with the old card when the system's default changes, the new one follows it, and a card chosen by the user is kept. An install of before keeps its card.
+  Seen there and told to the guide session: the first time, the input that was saved could be the app's own ALSA client, or the monitor of the output, and not the microphone. Corrected in the guide at 60355c8, and here: only devices that capture count.
