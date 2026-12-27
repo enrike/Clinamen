@@ -750,3 +750,4 @@ Known and left as in the web: a string longer than 4000 samples does not fit, so
   - In the app: a 0 could be read as "+0.0 st" or "+0.0 dB" on macOS (1e-17: the processor rounds once where others do it twice). The sign goes with what is written now. And the minute of SAMPLING counted what a slow disk had not taken.
   - In the tests: the engine's need 2 MB of stack, and Windows gives 1; a window lower than what was asked for, on a small screen; two values compared to the last bit; the keyboard, that macOS gives to no window there.
 - **The second full build** (27 Dec 2026, 9f54441) passes whole on the three: tests, pluginval 5 and packages. macOS: universal (arm64 + x86_64), not notarized. Not tried: the AU (it is only built and signed), Esc and the shortcuts on macOS, a real sound card or a DAW.
+- **A new Clinamen opens playing** (owner, 27 Dec 2026), as the other apps; the web opens stopped. A project opens as it was saved.
