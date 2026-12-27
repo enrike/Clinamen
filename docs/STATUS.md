@@ -14,9 +14,12 @@ The port to JUCE is finished and in `main` (PR 33, c156851, 27 Dec 2026). What c
    - [x] Three changes of the guide (b979edd), that its session says the owner wants before this version: Pitch Range moves whole when dragged between its thumbs, the limiter says how much it takes off, and
      switched off it lets go at once. The tests and pluginval 5 pass on Linux.
    - [x] Pushed (598bd20) and tried by the owner on Linux ("todo ok").
-   - [ ] The full build again, of 598bd20, since the code has changed.
+   - [x] The full build of 598bd20 passes on the three systems (27 Dec 2026).
    - [ ] "mergea": pull request and merge. Then the owner creates the tag `v0.1.0` on `main`, and GitHub makes the Release.
-2. To try, by whoever can: the AU, Esc and the shortcuts on macOS, a DAW, a MIDI keyboard.
+2. **0.1.1** (owner, 27 Dec 2026: not in 0.1.0): on Linux the Standalone follows the system's sound card until the user chooses one (guide 1615ebf, SYNC row 35, `standalone/SystemSoundCard.h`). An install of
+   0.1.0 keeps the card that it saved. Made and tried with false cards in PipeWire, on the local branch `next-0.1.1`; if that branch is lost, it is the template's file and its `StandaloneApp.cpp`, with the input open for SAMPLING.
+   Look first at what the guide says of the input: the first time, the one that is chosen by itself may not be the microphone, but the app's own ALSA client or the monitor of the output (told to its session).
+3. To try, by whoever can: the AU, Esc and the shortcuts on macOS, a DAW, a MIDI keyboard.
 Not decided, and not urgent (ask first): a global Detune, changes in "reset to default", chords in Note.
 
 ## The port to JUCE (26 and 27 Dec 2026)
