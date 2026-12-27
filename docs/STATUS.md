@@ -3,14 +3,15 @@
 Read first: the guide (https://github.com/enrike/ixi-juce-guide), `CLAUDE.md`, `docs/DECISIONS.md` (the why of everything), then this.
 The app is the JUCE one, `plugin/`; `web/index.html` is the closed prototype that it comes from. `README.md` and `docs/screenshot.png` show it to others: keep them up to date. The owner treats it as an experiment: big changes are expected, and parts may be thrown away.
 
-Guide: 60355c8 (the guide commit this app is up to date with).
+Guide: b525031 (the guide commit this app is up to date with).
 
 ## Next (go on from here)
 The port to JUCE is finished and in `main` (PR 33, c156851, 27 Dec 2026). What comes now, each with the owner's yes:
 1. **0.1.0, the first public version, is out** (27 Dec 2026: PR 34, tag `v0.1.0` on 1739120). The tag's build passes on the three systems; the three zips were downloaded and looked at, and the Linux app starts.
    The name, the codes and the bundle and LV2 ids cannot change any more.
-2. **0.1.1**, in `main` but not released: it waits for more changes (owner, 27 Dec 2026). Only for Linux so far: the Standalone follows the system's sound card and microphone until the user chooses others (guide 60355c8, SYNC row 35).
-   An install of 0.1.0 keeps the card that it saved. Tried by the owner with their own cards on Linux ("todo ok", 27 Dec 2026). To do, when the owner asks: the release, as 0.1.0 (guide §8): the version in `CMakeLists.txt` on a branch `release-0.1.1`, the full build, "mergea", and the owner's tag.
+2. **0.1.1**, being prepared on the branch `release-0.1.1` (owner, 27 Dec 2026). Only for Linux: the Standalone follows the system's sound card and microphone until the user chooses others (guide 60355c8, SYNC row 35).
+   An install of 0.1.0 keeps the card that it saved. Tried by the owner with their own cards on Linux ("todo ok", 27 Dec 2026).
+   Done: the version in `CMakeLists.txt`. To do (guide §8): push, the full build of the branch, "mergea", and the owner's tag `v0.1.1` on `main`.
 3. To try, by whoever can: the AU, Esc and the shortcuts on macOS, a DAW, a MIDI keyboard.
 Not decided, and not urgent (ask first): a global Detune, changes in "reset to default", chords in Note.
 

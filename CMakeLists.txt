@@ -6,7 +6,7 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET "10.13" CACHE STRING "Minimum macOS version")
 # Windows: static C++ runtime (no Visual C++ redistributable needed)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
-project(Clinamen VERSION 0.1.0 LANGUAGES C CXX)
+project(Clinamen VERSION 0.1.1 LANGUAGES C CXX)
 
 # The name and the codes of the plugin, only here (docs/DECISIONS.md, "Port notes"). They cannot change after the first
 # public version: a DAW finds the plugin by them.
