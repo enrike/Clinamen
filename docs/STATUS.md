@@ -1,11 +1,18 @@
-# Clinamen (Circles until 26 Dec 2026) — status (26 Dec 2026)
+# Clinamen (Circles until 26 Dec 2026) — status (27 Dec 2026)
 
 Read first: the guide (https://github.com/enrike/ixi-juce-guide), `CLAUDE.md`, `docs/DECISIONS.md` (the why of everything), then this.
-The whole app is `web/index.html`. `README.md` and `docs/screenshot.png` show it to others: keep them up to date. The owner treats it as an experiment: big changes are expected, and parts may be thrown away.
+The app is the JUCE one, `plugin/`; `web/index.html` is the closed prototype that it comes from. `README.md` and `docs/screenshot.png` show it to others: keep them up to date. The owner treats it as an experiment: big changes are expected, and parts may be thrown away.
 
 Guide: 3bba800 (the guide commit this app is up to date with).
 
-## The port to JUCE (26 Dec 2026; go on from here)
+## Next (go on from here)
+The port to JUCE is finished, on the branch `juce-port`: its seven stages are done and the owner's questions answered (last section of `docs/DECISIONS.md`). What comes now, each with the owner's yes:
+1. **Merge `juce-port` into `main`**, by pull request, when the owner says "mergea". Before it, the guide's `check-guide.sh` (in line at 3bba800 on 27 Dec 2026).
+2. **The first public version**: the trademark check of the name, and the release (guide §8: a full build of the branch before the tag, the owner's yes for the tag). The name and the codes cannot change after it.
+3. To try, by whoever can: the AU, Esc and the shortcuts on macOS, a DAW, a MIDI keyboard.
+Not decided, and not urgent (ask first): a global Detune, changes in "reset to default", chords in Note.
+
+## The port to JUCE (26 and 27 Dec 2026)
 Branch `juce-port`, from `main` (02e9913). The instructions are `docs/port-prompt.md`; the plan, what was decided and where each file comes from, the last section of `docs/DECISIONS.md`.
 
 | Stage | State |
@@ -20,7 +27,7 @@ Branch `juce-port`, from `main` (02e9913). The instructions are `docs/port-promp
 | 4 Sessions, presets and the plugin's whole state | done and pushed on 26 Dec 2026; the owner tried the Linux build ("todo ok"). It opens the web's sessions, the old ones too, and the web opens its |
 | 5 SAMPLING, Rec WAV, the background image | done and pushed on 26 Dec 2026, without building on GitHub (owner); the owner tried it in the Linux build of stage 6 (ok) |
 | 6 MIDI | done and pushed on 26 Dec 2026, with a Linux build on GitHub. **The owner has no way to try it**: tested only by the automatic tests (the engine, the plugin, and the VST3 and the LV2 in a host). A note turns the Mute of its pad on or off (36 = pad 1); CC 120/123 are Stop; Play is a parameter |
-| 7 Final review | **done but for the owner's answers** ("Waiting for the owner", below). Pushed on 27 Dec 2026 (9f54441): the full build on GitHub passes on Linux, Windows and macOS, with its tests, pluginval 5 and packages; ASan, UBSan and TSan clean on Linux. The limiter is the guide's now (owner) |
+| 7 Final review | done. Pushed on 27 Dec 2026 (9f54441): the full build on GitHub passes on Linux, Windows and macOS, with its tests, pluginval 5 and packages; ASan, UBSan and TSan clean on Linux. The limiter is the guide's now (owner) |
 
 - **Seen by hand in 3b** (the real Standalone, with a pretended mouse and keyboard on Linux): moving and folding cards, Esc, the help, full screen, F after a click on the panel.
 - **Tests**: `clinamen_engine_tests <rate>`, `clinamen_plugin_tests`, `clinamen_host_tests` (VST3 and LV2), pluginval 5 (VST3): all pass on Linux. ASan + UBSan: the three of them. TSan: the engine with two threads, and the plugin tests, without reports.
@@ -36,11 +43,6 @@ Branch `juce-port`, from `main` (02e9913). The instructions are `docs/port-promp
 - **Stage 6**: `ClinamenProcessor::processBlock` reads the messages, `Engine::toggleMute` does the work in the audio thread and `Model::readEngine` brings the Mute back to the interface; the why, in the last section of DECISIONS. `midi_tests.cpp` tests it. **Play is a parameter** (owner): a host can
   start Clinamen again after a CC 123; `Model::stop` (audio thread) and `Model::tellStop` (message thread).
   Not tried: a real keyboard, nor a clip in a DAW.
-- **For 7**, what there is:
-  - The table of `docs/port-prompt.md`: ASan, UBSan, TSan, pluginval, Windows and macOS. All of it is done; a new full build on GitHub needs the owner's yes.
-  - What waits for the owner: "Waiting for the owner", below.
-  - Before a public version: the plugin's code, the trademark check, a release (guide §8: a full build of the branch before the tag).
-- **Still not decided** (ask first): the plugin's code (`Clnm`, provisional), a global Detune, changes in "reset to default", chords in Note.
 
 ## The web prototype, closed (26 Dec 2026)
 **`web/` is closed** (owner, 26 Dec 2026), at 213b879: next is the port, in a new session that starts from `docs/port-prompt.md`.
@@ -99,17 +101,14 @@ Branch `juce-port`, from `main` (02e9913). The instructions are `docs/port-promp
 - PAD and SOUND SOURCE act on the selected pads, or on all (badge ALL PADS in amber) when none is selected; Vol. of several pads keeps the mix.
 - Pads come in and go out softly, and a change of source, sample, direction or region no longer clicks (measured, not judged by ear).
 
-## Waiting for the owner
-1. Before the first public version: a trademark check of the name, and the code of the plugin.
-
-## Next: the port to C++/JUCE (plan of the owner, through the guide session, 25 Dec 2026)
+## How the port was planned (done; plan of the owner, through the guide session, 25 Dec 2026)
 - The questions by ear are closed (25 Dec 2026).
 - **`web/` is frozen as the reference at 213b879** (26 Dec 2026): the port is compared with it. A change to it from now on is told to the owner first, and its commit written here.
 - A **new session** does the port, on a branch, and `web/` stays: guide §12 and `templates/` first, then DECISIONS ("Port notes").
   Order: skeleton from the templates; engine, compared by measurements with the web's (same state, same output within a tolerance);
   interface with the common parts; sessions and the four presets; background image; MIDI last. Small builds that can be tried soon.
 - `docs/port-prompt.md` has the stages with the effort each one needs, what to take from the other apps (SpinDrum as the base, the common files from `templates/`) and the errors not to bring along. One stage per session. Code of SonicPen (a private repository) may be copied here: owner, 26 Dec 2026.
-- The name is Clinamen. Keep it and the codes of the plugin in one place: they cannot change after the first release. The codes are not decided: ask the owner.
+- The name is Clinamen. Keep it and the codes of the plugin in one place: they cannot change after the first release. The code is `Clnm` (owner, 27 Dec 2026).
 - Each sound source in its own file, with nothing of the rest of the app (they may go to other apps, not decided). The JUCE app opens the web's sessions, which carry the image
   inside (`BackImage::unpack`), and saves its own with the image linked. Not in the port, not decided: global detune, changes to `reset to default`.
 - The guide session is `session_01UHj6KeN8Fkw14wf1H3qfT4` (guide §1). A new session of Circles sends it its id first of all.

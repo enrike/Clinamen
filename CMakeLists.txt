@@ -11,7 +11,7 @@ project(Clinamen VERSION 0.1.0 LANGUAGES C CXX)
 # The name and the codes of the plugin, only here (docs/DECISIONS.md, "Port notes"). They cannot change after the first
 # public version: a DAW finds the plugin by them.
 set(CLINAMEN_NAME        "Clinamen")
-set(CLINAMEN_PLUGIN_CODE Clnm)          # PROVISIONAL: ask the owner before the first public version
+set(CLINAMEN_PLUGIN_CODE Clnm)          # final (owner, 27 Dec 2026)
 set(CLINAMEN_BUNDLE_ID   "net.ixi-audio.clinamen")
 set(CLINAMEN_LV2URI      "https://www.ixi-audio.net/plugins/clinamen")
 
