@@ -8,7 +8,7 @@ Guide: 460911d (the guide commit this app is up to date with).
 ## Next (go on from here)
 The port to JUCE is finished and in `main` (PR 33, c156851, 27 Dec 2026). What comes now, each with the owner's yes:
 1. **The first public version, 0.1.0**, on the branch `release-0.1.0` (plan approved by the owner, 27 Dec 2026). The name and the codes cannot change after it. In this order (guide §8):
-   - [ ] The name in the trademark registers. They let no program search them, so the owner looks by hand; the web is searched (DECISIONS, "The name").
+   - [x] The name stays (owner, 27 Dec 2026): nothing in software or instruments in TMview (DECISIONS, "The name"). On Linux, here: all the tests and pluginval 5 pass.
    - [x] README (Download, Install, Build) and `docs/macos-signing.md`. The version was already 0.1.0.
    - [ ] "sube": push, and the full build of the branch on GitHub (three systems, tests, pluginval).
    - [ ] "mergea": pull request and merge. Then the owner creates the tag `v0.1.0` on `main`, and GitHub makes the Release.
