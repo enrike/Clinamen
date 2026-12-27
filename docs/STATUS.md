@@ -10,7 +10,7 @@ The port to JUCE is finished and in `main` (PR 33, c156851, 27 Dec 2026). What c
 1. **0.1.0, the first public version, is out** (27 Dec 2026: PR 34, tag `v0.1.0` on 1739120). The tag's build passes on the three systems; the three zips were downloaded and looked at, and the Linux app starts.
    The name, the codes and the bundle and LV2 ids cannot change any more.
 2. **0.1.1**, on the branch `next-0.1.1` (owner, 27 Dec 2026), only for Linux so far: the Standalone follows the system's sound card and microphone until the user chooses others (guide 60355c8, SYNC row 35).
-   An install of 0.1.0 keeps the card that it saved. To do: the owner tries it with real cards. Then the release, as 0.1.0 (guide §8): the version in `CMakeLists.txt` on a branch `release-0.1.1`, the full build, "mergea", and the owner's tag.
+   An install of 0.1.0 keeps the card that it saved. Tried by the owner with their own cards on Linux ("todo ok", 27 Dec 2026). To do, when the owner asks: the release, as 0.1.0 (guide §8): the version in `CMakeLists.txt` on a branch `release-0.1.1`, the full build, "mergea", and the owner's tag.
 3. To try, by whoever can: the AU, Esc and the shortcuts on macOS, a DAW, a MIDI keyboard.
 Not decided, and not urgent (ask first): a global Detune, changes in "reset to default", chords in Note.
 
