@@ -3,14 +3,17 @@
 Read first: the guide (https://github.com/enrike/ixi-juce-guide), `CLAUDE.md`, `docs/DECISIONS.md` (the why of everything), then this.
 The app is the JUCE one, `plugin/`; `web/index.html` is the closed prototype that it comes from. `README.md` and `docs/screenshot.png` show it to others: keep them up to date. The owner treats it as an experiment: big changes are expected, and parts may be thrown away.
 
-Guide: 460911d (the guide commit this app is up to date with).
+Guide: b979edd (the guide commit this app is up to date with).
 
 ## Next (go on from here)
 The port to JUCE is finished and in `main` (PR 33, c156851, 27 Dec 2026). What comes now, each with the owner's yes:
 1. **The first public version, 0.1.0**, on the branch `release-0.1.0` (plan approved by the owner, 27 Dec 2026). The name and the codes cannot change after it. In this order (guide §8):
    - [x] The name stays (owner, 27 Dec 2026): nothing in software or instruments in TMview (DECISIONS, "The name"). On Linux, here: all the tests and pluginval 5 pass.
    - [x] README (Download, Install, Build) and `docs/macos-signing.md`. The version was already 0.1.0.
-   - [ ] "sube": push, and the full build of the branch on GitHub (three systems, tests, pluginval).
+   - [x] First push and full build on GitHub (e1210e5, 27 Dec 2026): it passes on the three systems.
+   - [x] Three changes of the guide (b979edd), that its session says the owner wants before this version: Pitch Range moves whole when dragged between its thumbs, the limiter says how much it takes off, and
+     switched off it lets go at once. The tests and pluginval 5 pass on Linux.
+   - [ ] "sube": push; the owner tries them in the Linux build; then the full build again, since the code has changed.
    - [ ] "mergea": pull request and merge. Then the owner creates the tag `v0.1.0` on `main`, and GitHub makes the Release.
 2. To try, by whoever can: the AU, Esc and the shortcuts on macOS, a DAW, a MIDI keyboard.
 Not decided, and not urgent (ask first): a global Detune, changes in "reset to default", chords in Note.

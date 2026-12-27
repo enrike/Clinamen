@@ -758,3 +758,10 @@ Known and left as in the web: a string longer than 4000 samples does not fit, so
 - **A new Clinamen opens playing** (owner, 27 Dec 2026), as the other apps; the web opens stopped. A project opens as it was saved.
 - **A loop goes on leaving out the last sample of its region**, as in the web (owner, 27 Dec 2026): hardly heard, and the engine can still be compared with the web's sample by sample. To be corrected if the loops ever have to keep time (a Sync for Sample: not asked for), or if a region of a few milliseconds has to be in tune (200 samples: 9 cents high).
 - **The plugin's code is `Clnm`, for good** (owner, 27 Dec 2026). None of the other ixi apps has it (Lauk, Slcr, Spdr, Grbx, Stck, Shel, Snpn). With this the questions of the port are closed.
+
+## Before 0.1.0: three changes of the guide (27 Dec 2026; branch `release-0.1.0`)
+From the guide at b979edd, `IxiUiKit.h` and `Limiter.h` unchanged from the templates:
+- **Pitch Range**: `SettingsCard::RangeSlider` is now the guide's, with only its own double-click.
+- **The limiter says how much it takes off**: `limiterTag` beside its name, the most of the last second. It has no width while there is nothing to say. Only `SettingsCard::tick` may read it (each reading starts it again):
+  `Engine::takeReductionDb`, through `EngineControl`. What it did with the editor closed is thrown away when it opens.
+- **Switched off**, the volume is back in about half a second.
