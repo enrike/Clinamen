@@ -492,21 +492,23 @@ const PadItem* Model::primary() const
 
 void Model::setSolo (bool on)
 {
-    if (on && ! solo) notifyToast (primary() != nullptr ? "Solo: only the selected pads are heard" : "Solo: select a pad to hear it alone");
+    if (on && ! solo) notifyToast (primary() != nullptr ? "Isolate: only the selected pads are heard" : "Isolate: select a pad to hear it alone");
     solo = on;
     notifyPads();
 }
 
-/** Solo: to the engine, the others are left out. Their circles go on and count for the size of the ones that are heard. */
+/** Isolate: to the engine, the others are left out. With the selection cleared, the last ones selected go on alone. Their circles go on and count for the size of the ones that are heard. */
 void Model::tellEngine()
 {
-    const bool some = solo && primary() != nullptr;
+    if (! solo) alone.clear();
+    else if (auto ids = selectedIds(); ! ids.empty()) alone = std::move (ids);
+    else alone.erase (std::remove_if (alone.begin(), alone.end(), [this] (int id) { return getPad (id) == nullptr; }), alone.end());   // removed
     int number = 0;
     for (auto& p : pads)
     {
         PadChange f;
         if (++number != p.number) f.number = p.number = number;
-        if (const bool out = some && ! p.selected; out != p.leftOut) f.leftOut = p.leftOut = out;
+        if (const bool out = ! alone.empty() && ! isAlone (p.id); out != p.leftOut) f.leftOut = p.leftOut = out;
         if (p.muted != p.toldMuted) f.muted = p.toldMuted = p.muted;
         if (! f.number && ! f.leftOut && ! f.muted) continue;
         control.setPad (p.slot, f);

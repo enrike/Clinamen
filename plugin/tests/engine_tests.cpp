@@ -606,7 +606,7 @@ int main (int argc, char** argv)
         next();
         e.toggleMute (1);
         next();
-        check (silent && after() <= 0, "left out by Solo it is silent, whatever its Mute");
+        check (silent && after() <= 0, "left out by Isolate it is silent, whatever its Mute");
         e.toggleMute (1);
         one.set (0, in);
         next();

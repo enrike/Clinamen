@@ -383,9 +383,9 @@ A circle let go while the hand moves goes on in that direction, the faster the h
 - UI only: the engine only gets the new handle.
 - **Catching**: the area to take a circle was 16 px around its centre. It grows with its speed, 0.3 s of its way more, up to 40 px. Squares and handles still come first.
 
-## Solo (25 Dec 2026, asked for by the owner)
+## Solo (25 Dec 2026, asked for by the owner; called Isolate since 30 Dec, see the end)
 "At least two always sound": with one circle alone there is no volume, so a pad could not be judged by itself. A switch Solo in the PAD card, on a line of its own: only the selected pads are heard.
-- It follows the selection: a click on another square or circle, and that one is heard. With none selected, all. Not a state of each pad: that would be a second Mute to look after.
+- It follows the selection: a click on another square or circle, and that one is heard. With none selected, all (changed on 30 Dec 2026). Not a state of each pad: that would be a second Mute to look after.
 - The other circles go on and count for the volume, so the pad sounds as it does among the rest. Mute wins over Solo and does not change. The pads that are not heard are drawn in grey, without the stroke of Mute.
 - UI only: to the engine they are muted (`unheard`, `syncSolo`). What rings in their plate dies by itself.
 - Not saved; a session, a preset, `new session` and `reset to default` turn it off, or only their first pad would be heard. No key. No other app has a Solo: proposed to the guide session.
@@ -535,7 +535,7 @@ The small swerve that, for Lucretius, makes the atoms meet: here the circles tra
 Pressed by mistake it would leave a concert in silence. Each press does one thing, the first that applies: cancels a drag (also of a card), closes the menu or Help, leaves full screen, clears the selection; else nothing.
 Held down it counts once. After the browser leaves its full screen by itself, an Esc in the next 400 ms does nothing, so that the same press does not clear the selection too. There are no text boxes here.
 With the mouse down on a control of the panel it does nothing: without the selection, that control would act on every pad.
-- With Solo on, clearing the selection lets all the pads be heard again, as clicking on the empty field does.
+- With Solo on, clearing the selection lets all the pads be heard again, as clicking on the empty field does. **No longer** (30 Dec 2026, see the end).
 - No key stops the sound now (Space is wrap / bounce): only Stop in the top bar and "stop" in the right-click menu. No key for it (owner, 26 Dec 2026).
 
 ## Panel and Full Screen, only the icon (owner, 26 Dec 2026; common rule, guide §3)
@@ -768,3 +768,11 @@ From the guide at b979edd, `IxiUiKit.h` and `Limiter.h` unchanged from the templ
 - **The sound card on Linux** (guide 1615ebf, `ixi/standalone/SystemSoundCard.h`, unchanged; `StandaloneApp.cpp` is the template's, with the input open for SAMPLING). Tried with two false cards and a false microphone in PipeWire 1.0.5:
   with a valid setup saved, the version before stays with the old card when the system's default changes, the new one follows it, and a card chosen by the user is kept. An install of before keeps its card.
   Seen there and told to the guide session: the first time, the input that was saved could be the app's own ALSA client, or the monitor of the output, and not the microphone. Corrected in the guide at 60355c8, and here: only devices that capture count.
+
+## Isolate, and what was pending from the guide (30 Dec 2026; branch `isolate`)
+Decided by the owner in the guide's session (SYNC.md, "To think about"), and confirmed here.
+- **Solo is called Isolate** wherever it is seen: it is not the Solo of a mixer, but one switch that follows the selection. In the code it is still `solo`. The web, frozen, keeps the old name.
+- **Clearing the selection no longer lets all the pads be heard**: the last ones selected go on alone, and selecting others moves it to them (`Model::alone`). Before, a click on the empty field brought all the sound back at once.
+  Switched on with nothing selected, all are heard and the toast asks for a pad, as before: it does not remember the pads of another time. If the pads left alone are removed, all are heard. Mute still wins; still not saved.
+- From the guide at 98de619, unchanged: `IxiUiKit.h` (`enableMenu`, for the Source menu and the Scale menu), `SessionStore.h` and `Limiter.h`; and `pipefail` in `asan-build.sh`.
+- **`ui/CardStack.h` is not the guide's**: the template was made from this one, and has the same behaviour (SYNC, row 40). So `check-guide.sh` says that it differs, and that is expected.
