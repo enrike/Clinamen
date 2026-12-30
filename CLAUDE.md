@@ -16,3 +16,7 @@ The app and its repository were called Circles until 26 Dec 2026; the older note
   `templates/scripts/check-guide.sh` here. What is in the guide's `main` already has the owner's yes: build it on a branch without asking again (still ask
   before pushing and merging). A new session first sends its id to the guide session. Keep "Guide: <commit>" in `docs/STATUS.md`.
 - Commit locally after every change; push only when the owner says so; never push to `main`.
+- When a build to try is ready (a Release too), give the owner its direct download link and, in the same message, a short numbered list of what to check: what to do and what
+  should happen; first what could not be tried in the session.
+- When you tell the owner to create a tag, give in that same message the whole description of the Release, in English, in one block ready to paste.
+- Tell the owner when to raise the session's effort (engine, large panel work, a fault hard to find) and when to lower it again (all the rest: medium).

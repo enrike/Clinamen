@@ -3,7 +3,7 @@
 Read first: the guide (https://github.com/enrike/ixi-juce-guide), `CLAUDE.md`, `docs/DECISIONS.md` (the why of everything), then this.
 The app is the JUCE one, `plugin/`; `web/index.html` is the closed prototype that it comes from. `README.md` and `docs/screenshot.png` show it to others: keep them up to date. The owner treats it as an experiment: big changes are expected, and parts may be thrown away.
 
-Guide: b525031 (the guide commit this app is up to date with).
+Guide: 98de619 (the guide commit this app is up to date with).
 
 ## Next (go on from here)
 The port to JUCE is finished and in `main` (PR 33, c156851, 27 Dec 2026). What comes now, each with the owner's yes:
@@ -12,7 +12,8 @@ The port to JUCE is finished and in `main` (PR 33, c156851, 27 Dec 2026). What c
 2. **0.1.1 is out too** (27 Dec 2026: PRs 35 and 36, tag `v0.1.1` on d5d0f2e). Only for Linux: the Standalone follows the system's sound card and microphone until the user chooses others (guide 60355c8, SYNC row 35);
    an install of 0.1.0 keeps the card that it saved. Tried by the owner with their own cards. The tag's build passes on the three systems, and the three zips were downloaded and looked at.
    The next changes start from `main`, on a new branch. If a macOS job is "cancelled" without having started, GitHub had no free machine: run the failed jobs again.
-3. To try, by whoever can: the AU, Esc and the shortcuts on macOS, a DAW, a MIDI keyboard.
+3. **Isolate** (Solo until now) is in `main`, not released (30 Dec 2026), with rows 36 to 39 and 41 of the guide. Tried by the owner on Linux ("todo OK"). The full build on the three systems comes with the next release.
+4. To try, by whoever can: the AU, Esc and the shortcuts on macOS, a DAW, a MIDI keyboard.
 Not decided, and not urgent (ask first): a global Detune, changes in "reset to default", chords in Note.
 
 ## The port to JUCE (26 and 27 Dec 2026)
@@ -81,10 +82,10 @@ Branch `juce-port`, from `main` (02e9913), merged on 27 Dec 2026 (PR 33). The in
 ## What it is now (`main`)
 - Circle: pan (x), pitch (y), volume (how close another circle is). Square: where the sound goes into the plate; it comes out at the circle. Handle: the circle's direction and speed.
   A circle can also be dragged by its centre while it travels (C + drag when a square covers it).
-- Sources per pad: Sample, Lines, Spectral, Breath, Pluck, Klang (from FishTank; heard and approved by the owner, 24 Dec 2026). Panel: PAD (Vol., Mute, Lock, Solo), SOUND SOURCE with the controls of each source,
+- Sources per pad: Sample, Lines, Spectral, Breath, Pluck, Klang (from FishTank; heard and approved by the owner, 24 Dec 2026). Panel: PAD (Vol., Mute, Lock, Isolate), SOUND SOURCE with the controls of each source,
   PAD CONTROL, MOTION, PLATE, SAMPLING, SESSIONS, SETTINGS; all fold, and can be moved.
 - Four presets in the Session menu (Calm, Rhythm, Melody, Extreme), also in `presets/`. Heard and approved by the owner (24 Dec 2026).
-- The plate: the sound goes in at the square and comes out at the circle. The owner notices the squares, and with Solo understands what each place does.
+- The plate: the sound goes in at the square and comes out at the circle. The owner notices the squares, and with Isolate understands what each place does.
 - The levels of the six sources against each other: right, by ear (owner, 25 Dec 2026).
 - Size mixes a small plate and a large one, and does not retune them: as gradual as the other controls. Tried and approved by the owner (25 Dec 2026).
 - The note of a circle changes when it touches its line (Grid Scale or Harmonic; chosen by the owner, 25 Dec 2026), with a ring. Seen, heard and approved by the owner (25 Dec 2026); the ring is proposed to the guide session.

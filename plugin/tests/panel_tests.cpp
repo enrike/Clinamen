@@ -115,21 +115,35 @@ void cards (Rig& r)
     m.setVolumes (-4);
     r.check (approximatelyEqual (r.at (b).volDb, -5.0f), "but not over a volume changed in between");
 
-    // solo
+    // isolate
     m.setSolo (true);
-    r.check (r.last == "Solo: select a pad to hear it alone" && ! r.at (a).off(), "Solo with nothing selected changes nothing yet");
+    r.check (r.last == "Isolate: select a pad to hear it alone" && ! r.at (a).off(), "Isolate with nothing selected changes nothing yet");
     m.selectOnly (a);
-    r.check (! r.at (a).off() && r.at (b).off() && r.sent (b).silenced() && ! r.sent (a).silenced() && ! r.at (b).muted, "Solo: the others are not heard, and their own Mute stays");
+    r.check (! r.at (a).off() && r.at (b).off() && r.sent (b).silenced() && ! r.sent (a).silenced() && ! r.at (b).muted, "Isolate: the others are not heard, and their own Mute stays");
     m.selectOnly (b);
     r.check (! r.sent (b).silenced() && r.sent (a).silenced(), "it follows the selection");
     m.editPads ({ b }, [] (PadItem& p) { p.muted = true; });
-    r.check (r.sent (b).silenced(), "a muted pad is not heard in Solo either");
+    r.check (r.sent (b).silenced(), "a muted pad is not heard in Isolate either");
     m.editPads ({ b }, [] (PadItem& p) { p.muted = false; });
+    m.select ([] (const PadItem&) { return false; });
+    r.check (! r.sent (b).silenced() && r.sent (a).silenced() && r.sent (c).silenced() && m.isAlone (b), "the selection cleared: the last one goes on alone");
+    m.select ([&] (const PadItem& p) { return p.id != b; });
+    r.check (r.sent (b).silenced() && ! r.sent (a).silenced() && ! r.sent (c).silenced(), "and others selected take its place");
+    m.selectOnly (b);
     const int late = r.pad();
     r.check (r.sent (late).silenced(), "nor is a pad that comes later");
+    m.selectOnly (late);
+    m.select ([] (const PadItem&) { return false; });
     m.removePads ({ late });
+    r.check (! r.sent (a).silenced() && ! r.sent (b).silenced(), "the one alone is removed and none is selected: all are heard");
+    m.selectOnly (b);
     m.setSolo (false);
-    r.check (! r.sent (a).silenced() && ! r.sent (c).silenced(), "Solo off: all of them again");
+    m.select ([] (const PadItem&) { return false; });
+    m.setSolo (true);
+    r.check (! r.sent (a).silenced() && ! m.isAlone (b), "on again with none selected: it does not remember the ones of before");
+    m.selectOnly (b);
+    m.setSolo (false);
+    r.check (! r.sent (a).silenced() && ! r.sent (c).silenced(), "Isolate off: all of them again");
 
     // sources
     m.setSource (Source::Klang);
@@ -298,7 +312,7 @@ void controls (Desk& d)
     Desk::click (pad.lock, false);
     d.check (! m.getPad (a)->muted && ! pad.mute.sw.isMixed(), "a click sets them all");
     Desk::click (pad.solo, true);
-    d.check (m.solo, "Solo");
+    d.check (m.solo, "Isolate");
     Desk::click (pad.solo, false);
 
     // the sources, and only their own controls
@@ -582,6 +596,14 @@ static void pictures (const Check& check, const File& folder)
         m.editPads ({ id }, [i] (PadItem& p) { p.locked = i > 3; p.reverse = p.muted = i == 0; });
         save ("src" + String (i));
     }
+    // all the badges of the PAD card
+    m.setSource (Source::Sample);
+    m.editPads ({ id }, [] (PadItem& p) { p.locked = p.reverse = true; p.muted = false; });
+    m.setParam (PLAY, 1);
+    m.setSolo (true);
+    save ("isolate");
+    check (d.card<PadCard>().tags[3].getRight() <= d.card<PadCard>().getWidth() - 8, "the four badges fit");
+    m.setSolo (false);
     // the whole window, with something of everything
     d.editor.setSize (1280, 990);
     m.setParam (PLAY, 1);

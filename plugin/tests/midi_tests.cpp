@@ -106,17 +106,17 @@ void withTheRest (Host& h, const Check& check)
     check (h.muted() == "1" && h.agree(), "the hand and then a note, in the same block: the note's");
     h.send ({ on (36) });
 
-    // solo
+    // isolate
     m.setSolo (true);
     m.selectOnly (first);
     h.send ({ on (37) });
-    check (h.muted() == "2" && h.agree() && m.getPad (second)->off(), "with Solo, a note changes the Mute of a pad that is left out");
+    check (h.muted() == "2" && h.agree() && m.getPad (second)->off(), "with Isolate, a note changes the Mute of a pad that is left out");
     h.send ({ on (37) });
-    check (h.muted().isEmpty() && h.agree() && m.getPad (second)->off(), "and back: Solo goes on leaving it out");
+    check (h.muted().isEmpty() && h.agree() && m.getPad (second)->off(), "and back: Isolate goes on leaving it out");
     h.send ({ on (37) });
     m.setSolo (false);
     h.send ({});
-    check (h.muted() == "2" && h.agree() && ! m.getPad (first)->off(), "Solo off: as the notes left them");
+    check (h.muted() == "2" && h.agree() && ! m.getPad (first)->off(), "Isolate off: as the notes left them");
     h.send ({ on (37) });
 
     // the numbers move when a pad goes

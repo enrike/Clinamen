@@ -96,7 +96,7 @@ PadCard::PadCard (Model& m) : ModelCard (m, "pad", {})
     volume.slider.onDefault = [this] { model.editPads (model.cardIds(), [] (PadItem& p) { p.volDb = DEFAULT_PAD_DB; }); };
     initPads (mute, "Mute", "Silence the pad (its circle keeps moving). Also in the right-click menu", &PadItem::muted);
     initPads (lock, "Lock", "The pad and its circle cannot be moved by hand. Also in the right-click menu", &PadItem::locked);
-    init (solo, "Solo", "Only the selected pads are heard; the other circles go on moving and still set their volume. Not saved in the sessions",
+    init (solo, "Isolate", "Only the selected pads are heard",
           [this] (bool on) { model.setSolo (on); });
     sync();
 }
@@ -115,7 +115,7 @@ void PadCard::sync()
     tags[0].set (sample && one->hasSound() && ! one->muted && model.isPlaying() ? "LOOPING" : "", Badge::Tone::ok);
     tags[1].set (sample && one->reverse ? "REVERSE" : "", Badge::Tone::info);
     if (one != nullptr && one->muted) tags[2].set ("MUTED", Badge::Tone::warn);
-    else                              tags[2].set (one != nullptr && one->selected && model.solo ? "SOLO" : "", Badge::Tone::info);
+    else                              tags[2].set (one != nullptr && model.isAlone (one->id) ? "ISOLATE" : "", Badge::Tone::info);
     tags[3].set (one != nullptr && one->locked ? "LOCKED" : "", Badge::Tone::neutral);
 
     const String dot = u8 (" \xc2\xb7 ");
@@ -143,11 +143,15 @@ void PadCard::placeHead()
     int x = FoldHead::kText;
     title.setBounds (x, FoldHead::kPad, title.idealWidth(), COLOUR_H);
     x = title.getRight() + 4;
+    int n = 0, end = x;
+    for (auto& t : tags) if (t.getText().isNotEmpty()) { ++n; end += t.getIdealWidth() + 4; }
+    const int over = end - 4 - (getWidth() - FoldHead::kPad);  // LOOPING, REVERSE, ISOLATE and LOCKED together do not fit: each gives some of its 14 px of margin
+    const int less = n > 0 && over > 0 ? jmin (10, (over + n - 1) / n) : 0;
     for (auto& t : tags)
     {
         t.setVisible (t.getText().isNotEmpty());
         if (! t.isVisible()) continue;
-        t.setBounds (x, FoldHead::kPad - 1, t.getIdealWidth(), 16);
+        t.setBounds (x, FoldHead::kPad - 1, t.getIdealWidth() - less, 16);
         x = t.getRight() + 4;
     }
     placeBadge (x);
@@ -635,7 +639,7 @@ void SamplingCard::tick()
     }
     if ((int) state == shownState) return;
     shownState = (int) state;
-    sourceBox.setEnabled (state == State::Idle);
+    ixi::ui::enableMenu (sourceBox, state == State::Idle);
     if (state == State::Recording) { button.setButtonText (u8 ("\xe2\x96\xa0 Stop (R)")); button.setStyle (PanelButton::rec()); return; }
     const bool waiting = state == State::Waiting;
     setBadge (waiting ? "WAITING" : "READY", waiting ? Badge::Tone::warn : Badge::Tone::neutral, waiting ? "It records when the source reaches the Start at level" : "Ready to record");
@@ -817,7 +821,7 @@ void SettingsCard::sync()
     gridBox.setSelectedItemIndex ((int) grid, dontSendNotification);
     scaleBox.setSelectedItemIndex (scale, dontSendNotification);
     // the bands of Spectral and Breath may go on it too
-    scaleBox.setEnabled (grid == ixi::PitchGrid::Scale || std::any_of (model.pads.begin(), model.pads.end(), [] (auto& p) { return (p.src == Source::Spectral || p.src == Source::Breath) && p.synth.bands == 1; }));
+    ixi::ui::enableMenu (scaleBox, grid == ixi::PitchGrid::Scale || std::any_of (model.pads.begin(), model.pads.end(), [] (auto& p) { return (p.src == Source::Spectral || p.src == Source::Breath) && p.synth.bands == 1; }));
     backgroundBtn.setStyle ({ model.background, model.background.brighter (0.1f), line, slate700 });
     backgroundBtn.setTooltip ("Field colour #" + model.background.toDisplayString (false).toLowerCase() + ". Click to change it");
     guidesBtn.setButtonText (model.guides ? "Hide Guides (G)" : "Show Guides (G)");

@@ -110,7 +110,7 @@ void opening (const Check& check)
     m.select ([] (const PadItem&) { return true; });
     const auto before = m.pads.front().given;
     check (m.applySessionJson (session, {}) && app.told.replaced == 1, "the field hears that other pads come");
-    check (m.pads.front().id == 1 && m.selectedIds().empty() && m.primary() == nullptr && ! m.solo && m.pads.front().given == before, "opened: the colours begin again, none selected, no Solo");
+    check (m.pads.front().id == 1 && m.selectedIds().empty() && m.primary() == nullptr && ! m.solo && m.pads.front().given == before, "opened: the colours begin again, none selected, no Isolate");
     check (m.isPlaying() && app.run (40) > 0.001f, "it does not stop Play, and it sounds");
     m.setParam (PLAY, 0);
     m.applySessionJson (session, {});

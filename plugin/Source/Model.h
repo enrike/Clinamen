@@ -103,7 +103,7 @@ struct PadItem
     bool selected = false;
     // what the engine was told (tellEngine)
     int number = 0;                                           // 1, 2, 3...: its place in Model::pads
-    bool toldMuted = false, leftOut = false;                  // leftOut: by Solo
+    bool toldMuted = false, leftOut = false;                  // leftOut: by Isolate
     bool off() const { return muted || leftOut; }             // not heard
     uint32_t given = 0;                                       // +1 when it gets a sound: it flashes
 
@@ -219,6 +219,7 @@ public:
     // ---- pads ----
     std::vector<PadItem> pads;                                // in the order of their numbers; the last one is drawn on top
     int primaryId = -1;                                       // the one that the panel shows (last clicked)
+    std::vector<int> alone;                                   // the pads that Isolate lets be heard; none: all of them
     PadItem* getPad (int id);
     const PadItem* getPad (int id) const;
     int padNumber (int id) const;                             // 1, 2, 3...
@@ -243,8 +244,9 @@ public:
     /** The one whose values the cards show: the last one clicked, or the first of all. */
     const PadItem* primary() const;                           // selected; nullptr with none
     const PadItem* shown() const { return primary() != nullptr ? primary() : pads.empty() ? nullptr : &pads.front(); }
-    bool solo = false;                                        // only the selected pads are heard. Never saved
+    bool solo = false;                                        // Isolate, on the screen: only the selected pads are heard, or the last ones that were. Never saved
     void setSolo (bool);
+    bool isAlone (int id) const { return std::find (alone.begin(), alone.end(), id) != alone.end(); }   // heard by Isolate
     void setSource (Source);
     /** One of the settings of the sources, on every pad of the card; New Pad takes it too. */
     void setSynth (const std::function<void (Synth&)>&);
@@ -365,7 +367,7 @@ private:
     void sendCircle (int id, double x, double y);
     void straighten (int id);
     std::vector<int> movable();                               // of the card, without the locked ones; says so when there are none
-    /** What a pad is among the others: its number and whether Solo leaves it out; and its Mute, which a MIDI note changes too. */
+    /** What a pad is among the others: its number and whether Isolate leaves it out; and its Mute, which a MIDI note changes too. */
     void tellEngine();
     void takeParams();
     void notifyPads()     { tellEngine(); listeners.call ([] (Listener& l) { l.padsChanged(); }); }

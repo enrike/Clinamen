@@ -32,7 +32,7 @@ listen. Nothing else is needed, not even a connection. It is tested in Chromium;
 - **Rhythm and chaos.** Pluck and Klang can repeat at a tempo of their own, in BPM, and *Sync* makes the pads that have it on count together. *Detune*
   moves the pitch of any pad at random, up to a semitone, also away from the notes of a scale.
 - **One pad, several or all.** The cards of the panel act on the selected pads, or on all of them when none is selected; their label says which.
-  *Solo* lets you hear only the selected pads while the other circles go on.
+  *Isolate* lets you hear only the selected pads while the other circles go on.
 - **MIDI** (only in the JUCE version). Each note mutes its pad or brings it back: note 36 is pad 1, 37 pad 2, up to 67, pad 32. CC 120/123 stop everything, and a DAW can start it again, or automate it, with the parameter Play.
 - **Pitch Grid.** Off, Cents, Scale or Harmonic, as in Slicer and Lauki: what the pitch of every circle is rounded to as it moves.
 - **Background image.** Put a picture of yours behind the field and play over it: a score, a graphic score, a map, a photo... Load it in SETTINGS or drop it on

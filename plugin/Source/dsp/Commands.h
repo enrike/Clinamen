@@ -28,7 +28,7 @@ struct PadChange
     std::optional<int> sample;                         // id in the library, 0 = none
     std::optional<double> t0, t1;                      // region, 0..1
     std::optional<bool> reverse, loopXfade, muted;
-    std::optional<bool> leftOut;                       // by Solo: not heard either, and its Mute stays as it is
+    std::optional<bool> leftOut;                       // by Isolate: not heard either, and its Mute stays as it is
     std::optional<int> number;                         // 1, 2, 3...: which MIDI note is its own (Engine::toggleMute)
     std::optional<double> vol;                         // linear
     std::optional<double> detune;                      // cents, of every source
