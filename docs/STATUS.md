@@ -12,7 +12,7 @@ The port to JUCE is finished and in `main` (PR 33, c156851, 27 Dec 2026). What c
 2. **0.1.1 is out too** (27 Dec 2026: PRs 35 and 36, tag `v0.1.1` on d5d0f2e). Only for Linux: the Standalone follows the system's sound card and microphone until the user chooses others (guide 60355c8, SYNC row 35);
    an install of 0.1.0 keeps the card that it saved. Tried by the owner with their own cards. The tag's build passes on the three systems, and the three zips were downloaded and looked at.
    The next changes start from `main`, on a new branch. If a macOS job is "cancelled" without having started, GitHub had no free machine: run the failed jobs again.
-3. **Isolate** (Solo until now), on the branch `isolate` (30 Dec 2026), with rows 36 to 39 and 41 of the guide. The tests pass on Linux. To do: the owner tries it, "mergea", and then tell the guide session, with the commit.
+3. **Isolate** (Solo until now) is in `main`, not released (30 Dec 2026), with rows 36 to 39 and 41 of the guide. Tried by the owner on Linux ("todo OK"). The full build on the three systems comes with the next release.
 4. To try, by whoever can: the AU, Esc and the shortcuts on macOS, a DAW, a MIDI keyboard.
 Not decided, and not urgent (ask first): a global Detune, changes in "reset to default", chords in Note.
 
